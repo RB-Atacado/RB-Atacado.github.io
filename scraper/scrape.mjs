@@ -50,17 +50,18 @@ export async function coletar({ cliente = criarCliente(), log = console.log } = 
 
   // índice das ofertas conhecidas: "lojaIdx:cod" -> oferta (array mutável dentro do produto) e -> produto dono
   const indice = new Map(), dono = new Map();
-  const ids = new Set(), nomesConhecidos = new Set();
+  const ids = new Set(), nomesConhecidos = new Set(), porId = new Map();
   const registrar = (p) => {
-    if (p.id) ids.add(String(p.id));
+    if (p.id) { ids.add(String(p.id)); porId.set(String(p.id), p); }
     nomesConhecidos.add(normalizar(p.n));
     for (const o of p.o) { const k = `${o[0]}:${o[2]}`; indice.set(k, o); dono.set(k, p); }
   };
   for (const p of bruto.produtos) registrar(p);
   // Acrescenta um modelo ao catálogo sem duplicar: se alguma oferta dele já pertence a um produto,
-  // junta nesse produto (e grava o número do modelo nele, se faltava). Devolve "novo" ou "juntado".
+  // junta nesse produto (e grava o número do modelo nele, se faltava); modelo que já está no catálogo recebe as
+  // ofertas novas (ex.: a loja republicou o anúncio com outro código). Devolve "novo" ou "juntado".
   const adicionarModelo = (m, o) => {
-    const existente = o.map((x) => dono.get(`${x[0]}:${x[2]}`)).find(Boolean);
+    const existente = o.map((x) => dono.get(`${x[0]}:${x[2]}`)).find(Boolean) || porId.get(String(m.id));
     if (existente) {
       if (!existente.id) existente.id = String(m.id);
       for (const x of o) if (!indice.has(`${x[0]}:${x[2]}`)) existente.o.push(x);
@@ -188,7 +189,8 @@ export async function coletar({ cliente = criarCliente(), log = console.log } = 
     // código da oferta está nele (o modelo entra com as ofertas de todas as lojas). Sem modelo e sendo kit/splash/
     // creme, entra como item próprio. Não achou: tenta de novo em 14 dias. Vai até AMPLIACAO_ATE (teto: AMPLIACAO_PEDIDOS).
     if (!soLojas && AMPLIACAO_PEDIDOS > 0) {
-      const amp = (estado.ampliacao = { tentados: estado.ampliacao?.tentados || {} });
+      // v2: passou a abrir também os modelos que já estão no catálogo; as ofertas adiadas antes disso são tentadas de novo
+      const amp = (estado.ampliacao = { v: 2, tentados: estado.ampliacao?.v === 2 ? estado.ampliacao.tentados || {} : {} });
       const comPrazo = !!AMPLIACAO_ATE && horaBrasilia() < AMPLIACAO_ATE;
       const temTempo = () => !comPrazo || horaBrasilia() < AMPLIACAO_ATE;
       const naoServe = new Set();
@@ -212,11 +214,13 @@ export async function coletar({ cliente = criarCliente(), log = console.log } = 
         let tentativas = 0;
         for (const m of modelos) {
           if (indice.has(f.k) || tentativas >= 3 || gastos >= AMPLIACAO_PEDIDOS) break;
-          if (ids.has(String(m.id)) || naoServe.has(m.id)) continue;
+          // modelo já no catálogo também é aberto: a oferta pode ser um anúncio novo da loja para ele
+          if (naoServe.has(m.id)) continue;
           const pagina = (await cliente.get(m.href)).html;
           gastos++; abertos++; tentativas++;
           const o = ofertasDasLojas(lerOfertas(pagina), nomes, dia);
-          if (!o.length) { naoServe.add(m.id); continue; }
+          // nada novo (todas as ofertas dele já estão no catálogo): não serve para nenhuma oferta da fila
+          if (!o.some((x) => !indice.has(`${x[0]}:${x[2]}`))) { naoServe.add(m.id); continue; }
           const nome = m.verificarSplash && modeloEhSplash(lerBusca(pagina).itens.map((x) => x.nome)) ? nomeSplash(m.nome) : m.nome;
           if (adicionarModelo({ ...m, nome }, o) === "novo") entraram++; else juntados++;
           tirarDaFila(o);

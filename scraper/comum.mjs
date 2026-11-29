@@ -169,7 +169,8 @@ export function ofertaPerfume(nome) {
   if (FORA.test(n)) return false;
   if (ehSplash(n) || ehCreme(n) || ehHairMist(n)) return true;
   if (/\bbody\b/i.test(n)) return false;
-  return /\b(perfume|edp|edt|eau de (parfum|toilette)|extrait|parfum)\b/i.test(n);
+  // abreviações das lojas: "Exdp" (extrait), "Parfu" (nome cortado), "Colgne"/"Cologne"
+  return /\b(perfume|edp|edt|exdp|eau de (parfum|toilette)|extrait|parfum|parfu|cologne|colgne)\b/i.test(n);
 }
 
 // ---------- itens sem modelo: chave para achar o mesmo produto em lojas diferentes ----------
@@ -365,7 +366,8 @@ export function parametrosPreco() {
 }
 // produto bruto -> { n, i, p, r, a } (sem loja, sem dólar, sem margem)
 export function produtoPublico(prod, cotacao, { margem, acrescimo }) {
-  const o = (prod.o || []).filter((x) => x && x[1] > 0).sort((a, b) => a[0] - b[0]);
+  // loja de maior prioridade primeiro; na mesma loja, o anúncio visto mais recentemente (a loja pode republicar com outro código)
+  const o = (prod.o || []).filter((x) => x && x[1] > 0).sort((a, b) => a[0] - b[0] || String(b[3] || "").localeCompare(String(a[3] || "")));
   if (!o.length || !cotacao) return null;
   const ref = o[0];
   const p = Math.ceil(ref[1] * cotacao * (1 + acrescimo) * (1 + margem) - 1e-9);

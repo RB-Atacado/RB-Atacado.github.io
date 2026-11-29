@@ -57,6 +57,7 @@ const server = http.createServer((req, res) => {
     }
     if (!loja && /novo um|fantasma/i.test(q)) return fim(pagina(1, modelo("/perfume-novo-um_9001/", "Novo Um Feminino 100ML")));
     if (!loja && /novo dois/i.test(q)) return fim(pagina(1, modelo("/perfume-novo-dois_9002/", "Novo Dois 100ML")));
+    if (!loja && q === "Marca X Republicado") return fim(pagina(1, modelo("/perfume-marca-x_5001/", "Marca X Masculino 100ML")));
     if (!loja && q === "love spell") {
       const solta = (href, loja, usd, cod, nome) => oferta(loja, usd, cod, nome).replace('href="/x__1/"', `href="${href}"`);
       return fim(pagina(3, modelo("/locao-corporal-vs-love-spell-250ml_9100/", "Loção Corporal Victoria's Secret Love Spell 250ML")
@@ -77,7 +78,8 @@ const server = http.createServer((req, res) => {
     if (loja === "loja-beta") return fim(pagina(1, modelo("/perfume-novo-dois_9002/", "Novo Dois 100ML")));
     return fim(pagina(0, ""));
   }
-  if (u.pathname === "/perfume-novo-dois_9002/") return fim(`<body>${oferta("Loja Beta", "31,00", "4440")}</body>`);
+  if (u.pathname === "/perfume-marca-x_5001/") return fim(`<body>${oferta("Loja Alfa", "17,00", "111")}${oferta("Loja Beta", "29,00", "222")}${oferta("Loja Alfa", "16,00", "1112")}</body>`);
+  if (u.pathname === "/perfume-novo-dois_9002/")return fim(`<body>${oferta("Loja Beta", "31,00", "4440")}</body>`);
   if (u.pathname === "/perfume-novo-um_9001/") return fim(`<body>${oferta("Loja Alfa", "25,00", "333")}${oferta("Outra Loja", "5,00", "1")}${oferta("Loja Beta", "27,00", "444")}</body>`);
   if (u.pathname === "/kit-perfume-asad-duo_9005/") return fim(`<body>${oferta("Loja Beta", "30,00", "555")}</body>`);
   if (u.pathname === "/perfume-alta-tres_9003/") return fim(`<body>${oferta("Loja Beta", "26,00", "991")}</body>`);
@@ -281,7 +283,8 @@ try {
     { k: "1:4440", n: "Perfume Novo Dois 100ML", usd: 31, t: t0 },             // modelo novo
     { k: "0:7777", n: "Kit Perfume Teste Duo Edp", usd: 40, t: t0, oid: "8001", img: "https://img.exemplo/kit.png" }, // sem modelo
     { k: "0:6666", n: "Perfume Fantasma 100ML", usd: 10, t: t0 },              // modelo encontrado não tem essa oferta
-  ] });
+    { k: "0:1112", n: "Perfume Marca X Republicado Masculino 100ML", usd: 16, t: HOJE }, // anúncio novo de modelo já no catálogo
+  ], ampliacao: { tentados: { "0:1112": t0 } } }); // adiada pela versão antiga: tenta de novo
   pedidos.length = 0;
   r = await rodar("scrape.mjs", [], { AMPLIACAO_PEDIDOS: "50" });
   assert.equal(r.status, 0, r.out);
@@ -295,8 +298,10 @@ try {
   assert.ok(eam.ampliacao.tentados["0:6666"], "não achou: tenta de novo depois");
   assert.deepEqual(eam.fila.map((f) => f.k), ["0:6666"], "resolvidas saem da fila");
   assert.ok(pedidos.includes("/busca/?q=Fantasma") && pedidos.includes("/busca/?q=Kit%20Teste%20Duo"), JSON.stringify(pedidos));
-  assert.match(r.out, /ampliação: 3 ofertas vistas, 5 pedidos, 2 modelos abertos, 1 novos no catálogo, 1 juntados, 1 itens sem modelo, 1 adiadas/);
-  passo("ampliação (resolve ofertas desconhecidas: junta o antigo, acrescenta o novo, kit sem modelo, adia o que não achou)");
+  const px = bam.produtos.find((p) => p.id === "5001");
+  assert.deepEqual(px.o.map((x) => x[2]).sort(), ["111", "1112", "222"], "anúncio novo ligado ao modelo que já estava no catálogo");
+  assert.match(r.out, /ampliação: 4 ofertas vistas, 7 pedidos, 3 modelos abertos, 1 novos no catálogo, 2 juntados, 1 itens sem modelo, 1 adiadas/);
+  passo("ampliação (resolve ofertas desconhecidas: junta o antigo, liga anúncio novo a modelo conhecido, acrescenta o novo, kit sem modelo, adia o que não achou)");
 
   // bloqueio no meio da ampliação: o que já foi feito fica guardado (a próxima tentativa continua dali)
   grava("bruto.json", { versao: 1, cotacao: 5.65, produtos: [produtoX(), { id: null, n: "Produto Antigo Feminino 100ML", i: null, o: [[0, 20, "333", "2026-11-10"]] }] });
