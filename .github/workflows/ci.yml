@@ -41,6 +41,29 @@ jobs:
         env:
           PROIBIDOS: ${{ secrets.PROIBIDOS }}
 
+  dados-vps:
+    name: Commits da VPS só com dados
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # a VPS (autor catalogo-bot) entra na main sem PR; ela só pode mudar os arquivos de dados
+      - name: Conferir arquivos dos commits da VPS
+        env:
+          ANTES: ${{ github.event.before }}
+        run: |
+          PERMITIDOS='^(site/data\.json|scraper/(bruto|estado|lojas)\.enc)$'
+          if [ "${{ github.event_name }}" != push ] || [ -z "$ANTES" ] || ! git cat-file -e "$ANTES" 2>/dev/null; then INTERVALO="HEAD~1..HEAD"; else INTERVALO="$ANTES..HEAD"; fi
+          RUIM=0
+          for c in $(git rev-list --no-merges --author='^catalogo-bot' "$INTERVALO" 2>/dev/null); do
+            FORA=$(git diff-tree --no-commit-id --name-only -r "$c" | grep -vE "$PERMITIDOS" || true)
+            if [ -n "$FORA" ]; then echo "::error::Commit ${c:0:7} da VPS mudou arquivos fora dos dados: $(echo $FORA)"; RUIM=1; fi
+          done
+          [ $RUIM -eq 0 ] && echo "ok: commits da VPS só com arquivos de dados"
+          exit $RUIM
+
   segredos:
     name: Vazamento de segredos (gitleaks)
     runs-on: ubuntu-latest
