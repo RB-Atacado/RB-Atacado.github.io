@@ -412,6 +412,38 @@ try {
   for (const [t, re] of casos) assert.match(verificarDados(t, PROIB).join(" | "), re);
   passo("verificação de privacidade (campos, formatos, textos internos e nomes das lojas)");
 
+  // validação antes de publicar (regras puras)
+  const { validarPublicacao } = await import("./publicar.mjs");
+  const base = Array.from({ length: 100 }, (_, i) => ({ n: `Perfume ${i}`, i: null, p: 100 + i, r: `0-${i}`, a: HOJE }));
+  const pubDe = (f) => ({ atualizadoEm: "x", produtos: base.map((p, i) => f({ ...p }, i)).filter(Boolean) });
+  const ant = pubDe((p) => p);
+  const V = (novo, cot = 5.65) => validarPublicacao(novo, ant, { cotacao: cot, proibidos: PROIB }).join(" | ");
+  assert.equal(V(pubDe((p) => ({ ...p, p: Math.ceil(p.p * 1.1) }))), "", "cotação subiu 10%: todos variam juntos, passa");
+  assert.equal(V(pubDe((p, i) => (i < 4 ? { ...p, p: p.p * 3 } : p))), "", "4% dos itens com variação grande: passa");
+  assert.match(V(pubDe((p, i) => (i < 6 ? { ...p, p: p.p * 3 } : p))), /6 de 100 itens com preço variando mais de 40%/);
+  assert.match(V(pubDe((p, i) => (i < 11 ? null : p))), /itens caíram de 100 para 89/);
+  assert.equal(V(pubDe((p, i) => (i < 10 ? null : p))), "", "90% dos itens: passa");
+  assert.match(V(pubDe((p, i) => (i === 0 ? { ...p, p: 0 } : p))), /preço zerado/);
+  assert.match(V(ant, 9.5), /cotação fora da faixa/);
+  assert.match(V(ant, 3), /cotação fora da faixa/);
+  assert.match(V(pubDe((p, i) => (i === 0 ? { ...p, n: p.n + " Loja Alfa" } : p))), /nome\(s\) interno/);
+  assert.match(V(pubDe((p, i) => (i === 0 ? { ...p, custo: 5 } : p))), /campo "custo"/);
+
+  // publicação bloqueada: não grava, avisa por WhatsApp 1 vez por dia, sai com 3; PUBLICAR_FORCADO=1 publica
+  const SAIDA_V = { SAIDA: arq("data-valida.json") };
+  grava("data-valida.json", ant);
+  alertas.length = 0;
+  r = await rodar("publicar.mjs", [], SAIDA_V);
+  assert.equal(r.status, 3, r.out);
+  assert.match(r.out, /Publicação bloqueada pela validação: itens caíram de 100/);
+  assert.equal(ler("data-valida.json").produtos.length, 100, "o anterior continua");
+  assert.equal(alertas.length, 1); assert.match(alertas[0].text, /BLOQUEADA pela validação/); assert.ok(!/Loja Alfa|US\$/.test(alertas[0].text));
+  r = await rodar("publicar.mjs", [], SAIDA_V);
+  assert.equal(r.status, 3); assert.equal(alertas.length, 1, "mesmo problema no mesmo dia: não repete o aviso");
+  r = await rodar("publicar.mjs", [], { ...SAIDA_V, PUBLICAR_FORCADO: "1" });
+  assert.equal(r.status, 0, r.out); assert.ok(ler("data-valida.json").produtos.length < 100, "forçado publica");
+  passo("validação antes de publicar (itens, preço zerado, variação, cotação, privacidade; bloqueia, mantém o anterior e avisa 1 vez)");
+
   console.log(`\nTESTE OK (${ok} verificações)`);
 } finally {
   server.close();
