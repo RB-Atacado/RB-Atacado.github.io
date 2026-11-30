@@ -1,12 +1,13 @@
 name: Atualizar catálogo
 
-# A coleta de preços roda na VPS.
-# A VPS envia site/data.json para cá e este workflow só republica o site.
+# A coleta de preços roda na VPS, que envia site/data.json para a main.
+# Este workflow só publica o site, e só depois que o CI passou para aquele commit da main.
 on:
-  workflow_dispatch:            # botão "Run workflow" para republicar na hora
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths: ["site/**", ".github/workflows/**"]
+  workflow_dispatch:            # botão "Run workflow": republica a main atual na hora
 
 permissions:
   contents: read
@@ -19,16 +20,37 @@ concurrency:
 
 jobs:
   build:
+    # só publica push na main com o CI aprovado (PR e outras branches nunca publicam)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
+    outputs:
+      publicar: ${{ steps.atual.outputs.publicar }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # se já chegou um commit mais novo na main, quem publica é o CI dele (evita publicar versão antiga)
+      - id: atual
+        run: |
+          HEAD_MAIN=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || [ "$HEAD_MAIN" = "$(git rev-parse HEAD)" ]; then
+            echo "publicar=sim" >> "$GITHUB_OUTPUT"
+          else
+            echo "Há um commit mais novo na main; ele será publicado depois do CI dele."
+            echo "publicar=nao" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.atual.outputs.publicar == 'sim'
+        uses: actions/configure-pages@v5
+      - if: steps.atual.outputs.publicar == 'sim'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy:
     needs: build
+    if: needs.build.outputs.publicar == 'sim'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
