@@ -1,0 +1,53 @@
+name: CI
+
+# Roda em todo pull request e em todo push (inclusive os de dados da VPS).
+# O site só é publicado (workflow "Atualizar catálogo") se este workflow passar na main.
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes (coletor e servidor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scraper/teste.mjs
+
+  privacidade:
+    name: Privacidade do site público
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scraper/privacidade.mjs site
+        env:
+          PROIBIDOS: ${{ secrets.PROIBIDOS }}
+
+  segredos:
+    name: Vazamento de segredos (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks no histórico (valores mascarados)
+        run: docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 git /repo --redact=100 --no-banner --exit-code 1

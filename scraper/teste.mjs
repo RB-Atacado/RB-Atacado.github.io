@@ -396,6 +396,22 @@ try {
   for (const proibido of ["US$", "usd", "Loja Alfa", "Loja Beta", "margem", "0.35", "cotacao"]) assert.ok(!txt.includes(proibido), `data.json contém "${proibido}"`);
   passo(`data.json público (p=${x.p}, r=${x.r}; sem US$, lojas, margem ou cotação)`);
 
+  // verificação de privacidade (a mesma do CI e da VPS)
+  const { verificarDados } = await import("./privacidade.mjs");
+  const PROIB = ["Loja Alfa", "loja-beta", "fonteexemplo"];
+  assert.deepEqual(verificarDados(txt, PROIB), [], "data.json gerado passa");
+  const mexe = (f) => { const c = JSON.parse(txt); f(c); return JSON.stringify(c); };
+  const casos = [
+    [mexe((c) => { c.produtos[0].usd = 10; }), /campo "usd"/],
+    [mexe((c) => { c.produtos[0].p = 0; }), /preço zerado/],
+    [mexe((c) => { c.cotacao = 5.65; }), /fora do permitido no topo/],
+    [mexe((c) => { c.produtos[0].n += " (Loja Alfa)"; }), /nome\(s\) interno/],
+    [mexe((c) => { c.produtos[0].n += " US$ 10"; }), /texto interno/],
+    [mexe((c) => { c.produtos[0].r = "Loja Alfa"; }), /referência/],
+  ];
+  for (const [t, re] of casos) assert.match(verificarDados(t, PROIB).join(" | "), re);
+  passo("verificação de privacidade (campos, formatos, textos internos e nomes das lojas)");
+
   console.log(`\nTESTE OK (${ok} verificações)`);
 } finally {
   server.close();
