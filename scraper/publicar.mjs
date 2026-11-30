@@ -54,6 +54,12 @@ export function validarPublicacao(novo, anterior, { cotacao, proibidos = [], lim
 }
 
 export async function publicar({ saida = process.env.SAIDA || join(AQUI, "..", "site", "data.json"), log = console.log } = {}) {
+  // site "segurado" (voltar.sh dados ...): não publica até liberar (voltar.sh liberar)
+  const segurar = process.env.SEGURAR_SITE || "/dados/segurar_site";
+  if (existsSync(segurar)) {
+    log(`Publicação segurada (${segurar} existe): o site continua com a versão restaurada. Para liberar: voltar.sh liberar`);
+    return { ok: true, segurado: true, erros: [], itens: 0 };
+  }
   const bruto = lerJson(caminho("bruto.json"));
   const preco = parametrosPreco();
   const cotacao = preco.cotacaoFixa || bruto.cotacao;
