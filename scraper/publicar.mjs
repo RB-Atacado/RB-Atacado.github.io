@@ -1,6 +1,6 @@
 // Gera site/data.json público a partir de scraper/bruto.json.
 // Só sai: atualizadoEm e, por produto, { n: nome, i: foto, p: preço final em R$, r: referência, a: data do preço,
-// h: posição no "em alta" do dia (só nos que estão em alta) }.
+// h: posição no "em alta" do dia (só nos que estão em alta), e: data de entrada no catálogo (só nos últimos 14 dias) }.
 // Antes de gravar, valida o arquivo novo contra o publicado (validarPublicacao). Se não passar, NÃO grava (o site
 // segue com o anterior), avisa por WhatsApp (1 vez por dia para o mesmo problema) e sai com código 3.
 // Mudança grande e esperada (ex.: loja nova, reforma do catálogo): PUBLICAR_FORCADO=1 publica mesmo assim.
@@ -73,6 +73,8 @@ export async function publicar({ saida = process.env.SAIDA || join(AQUI, "..", "
     if (!pub) return null;
     const h = porId.get(String(p.id)) || porNome.get(normalizar(p.n));
     if (h) pub.h = h;
+    // e: data em que entrou no catálogo, só nos recentes (vitrine "Novidades" usa 7 dias)
+    if (p.e && dias(p.e, hoje()) <= 14) pub.e = p.e;
     return pub;
   }).filter(Boolean);
   const novo = { atualizadoEm: new Date().toISOString(), produtos };

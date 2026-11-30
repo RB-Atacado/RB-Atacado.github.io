@@ -20,7 +20,7 @@ const POR_PAGINA = 20;
 const MAX_NOVOS = Number(process.env.MAX_NOVOS || 150);
 const PAGINAS_NOVOS = Number(process.env.PAGINAS_NOVOS || 10);
 const DIAS_NOVOS = 7;
-const MAX_ALTA = Number(process.env.MAX_ALTA || 40);
+const MAX_ALTA = Number(process.env.MAX_ALTA || 80); // vitrine "Mais procurados": 12 por dia entre os 80
 const MAX_ALTA_NOVOS = Number(process.env.MAX_ALTA_NOVOS || 20);
 const AMPLIACAO_PEDIDOS = Number(process.env.AMPLIACAO_PEDIDOS ?? 3000); // teto de segurança de pedidos por noite
 // horário-limite da ampliação (Brasília). Rodando antes dele, a ampliação trabalha até lá; depois dele (ex.: execução manual de dia), vale só o teto.
@@ -68,7 +68,7 @@ export async function coletar({ cliente = criarCliente(), log = console.log } = 
       registrar(existente);
       return "juntado";
     }
-    const prod = { id: String(m.id), n: m.nome, i: m.img, o };
+    const prod = { id: String(m.id), n: m.nome, i: m.img, o, e: dia }; // e: dia em que entrou no catálogo (vitrine "Novidades")
     bruto.produtos.push(prod);
     registrar(prod);
     novosAdicionados++;
@@ -104,7 +104,7 @@ export async function coletar({ cliente = criarCliente(), log = console.log } = 
     // em alta: ordem de relevância da lista de perfumes da fonte (muda a cada dia)
     if (!soLojas && !soAmpliacao) {
       const lista = [];
-      for (let pag = 1; pag <= 3 && lista.length < MAX_ALTA; pag++) {
+      for (let pag = 1; pag <= Math.ceil(MAX_ALTA / POR_PAGINA) + 1 && lista.length < MAX_ALTA; pag++) {
         const { itens } = lerModelos((await cliente.get(`/perfume/?page=${pag}`)).html);
         if (!itens.length) break;
         for (const m of itens) if (ehPerfume(m.href) && !lista.some((x) => x.id === m.id)) lista.push(m);

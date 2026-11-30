@@ -106,6 +106,23 @@ a.btn{display:block;text-align:center;text-decoration:none}
 #fotoFicha .ftags{color:var(--mute);margin-bottom:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
 #fotoFicha .frow{margin:5px 0}
 #fotoFicha .frow b{font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+/* faixa de campanha (config.json → campanha; vazia = some) */
+#campanha{display:block;text-align:center;font-size:clamp(11px,2.8vw,13px);font-weight:600;letter-spacing:.06em;line-height:1.4;padding:clamp(8px,2vw,10px) 14px;text-decoration:none;background:#8b1e2d;color:#fff}
+#campanha .cv{font-weight:500;text-decoration:underline;text-underline-offset:3px;margin-left:8px;white-space:nowrap}
+/* vitrines da página inicial: linhas com rolagem lateral */
+.vitrines{display:flex;flex-direction:column;gap:clamp(24px,5vw,36px);margin-bottom:clamp(28px,6vw,44px)}
+.vit h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 2px 12px;font-size:clamp(12px,3.1vw,13.5px);font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.vit h2 button{flex:0 0 auto;background:none;border:0;padding:4px 0;font:inherit;font-size:clamp(10.5px,2.6vw,11px);font-weight:600;letter-spacing:.12em;color:var(--acc);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linha{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(138px,40vw,190px);gap:clamp(12px,3vw,18px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:0 2px 10px;scrollbar-width:thin}
+.linha .card{scroll-snap-align:start}
+.linha .card:nth-child(n+13){display:none}
+.tituloGrade{margin:0 2px 10px;font-size:clamp(12px,3.1vw,13.5px);font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+#catAtivo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 12px}
+#catAtivo b{font-size:clamp(12px,3.1vw,13.5px);font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+#catAtivo button{padding:6px 10px;font-size:10.5px;letter-spacing:.1em}
+/* botão de WhatsApp (acima da barra do orçamento, sem cobrir "Ver orçamento") */
+#zap{position:fixed;right:14px;bottom:calc(64px + 14px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.22);z-index:7;text-decoration:none}
+#zap svg{width:28px;height:28px}
 /* ===== celular (< 600 px): base ===== */
 .cab,.linhaFiltros{display:contents}
 #gen{display:none}
@@ -147,11 +164,14 @@ a.btn{display:block;text-align:center;text-decoration:none}
   .bar{position:fixed;left:0;right:0;bottom:0;height:auto;max-height:none;padding:10px 16px}
   .bar b{font-size:17px}
   .bar .btn{padding:13px 20px;height:auto;font-size:11.5px}
+  .linha{grid-auto-columns:220px}
+  #zap{right:24px;bottom:96px}
 }
 </style>
 </head>
 <body>
-<div class="faixa">Preços atualizados diariamente · Pedido direto pelo WhatsApp</div>
+<a id="campanha" href="#" hidden></a>
+<div class="faixa">Preços atualizados diariamente · Pedido finalizado pelo WhatsApp</div>
 <div class="cab">
 <header><div class="topo">
   <div class="marca" id="marca">&nbsp;</div>
@@ -176,6 +196,9 @@ a.btn{display:block;text-align:center;text-decoration:none}
 </div>
 </div>
 <main>
+  <section class="vitrines" id="vitrines" hidden></section>
+  <h2 class="tituloGrade" id="tituloGrade" hidden>Todos os produtos</h2>
+  <div id="catAtivo" hidden><b id="catNome"></b><button class="btn ghost" id="catLimpar" type="button">✕ Limpar</button></div>
   <div class="count" id="count">Carregando…</div>
   <div class="grid" id="grid"></div>
   <div style="text-align:center;margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="more" hidden>Mostrar mais</button><button class="btn ghost" id="todos" hidden>Ver todos os produtos</button></div>
@@ -186,6 +209,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <div><small id="items">Nenhum item</small><b id="total">R$ 0,00</b></div>
   <button class="btn" id="open">Ver orçamento</button>
 </div>
+<a id="zap" hidden target="_blank" rel="noopener" aria-label="Falar no WhatsApp" title="Ajuda para escolher pelo WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91A9.85 9.85 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23a8.2 8.2 0 0 1 8.23 8.24c0 4.54-3.7 8.23-8.23 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.06 0 1.22.88 2.39 1 2.56.13.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.29z"/></svg></a>
 
 <dialog id="dlg"><div class="dlg">
   <h2>Seu orçamento</h2>
@@ -209,7 +233,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 </div></dialog>
 
 <script>
-const BRANDS=["Victoria's Secret","Bath & Body Works","Al Wataniah","Maison Alhambra","Carolina Herrera","Paco Rabanne","Calvin Klein","Britney Spears","Tommy Hilfiger","French Avenue","Dar El Ward","Jean Paul Gaultier","Christian Dior","Giorgio Armani","Antonio Banderas","Marina de Bourbon","Jacques Bogart","Dolce & Gabbana","Al Haramain","Jimmy Choo","Ferrari","Lancôme","Lattafa","Armaf","Rasasi","Afnan","Karma","Azzaro","Xerjoff","Bidaya","Orientica","Bharara","Animale","MontBlanc","Kenzo","Moschino","Rayhaan","Asdaaf","Zimaya"];
+const BRANDS=["Victoria's Secret","Bath & Body Works","Al Wataniah","Maison Alhambra","Carolina Herrera","Paco Rabanne","Calvin Klein","Britney Spears","Tommy Hilfiger","French Avenue","Dar El Ward","Jean Paul Gaultier","Christian Dior","Giorgio Armani","Antonio Banderas","Marina de Bourbon","Jacques Bogart","Dolce & Gabbana","Al Haramain","Jimmy Choo","Ferrari","Lancôme","Lattafa","Armaf","Rasasi","Afnan","Karma","Azzaro","Xerjoff","Bidaya","Orientica","Bharara","Animale","MontBlanc","Kenzo","Moschino","Rayhaan","Asdaaf","Zimaya","Swiss Arabian","Fragrance World","Paris Corner","Ard Al Zaafaran","Gulf Orchid","Ahmed Al Maghribi","Arabian Oud","Maison Asrar","Al Rehab","Bait Al Bakhoor"];
 const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 // olho (como em app de banco): esconde os valores na tela; a mensagem do WhatsApp continua com os preços
 let OCULTO=false;try{OCULTO=localStorage.getItem("ocultarValores")==="1"}catch(e){}
@@ -251,7 +275,7 @@ function build(){
     // preço conferido ao vivo há menos de 30 min vale sobre o da última coleta
     const vivo=AO_VIVO[d.n]&&Date.now()-AO_VIVO[d.n].em<30*60e3?AO_VIVO[d.n]:null;
     const dias=idade(vivo?vivo.a:d.a);
-    return {id:i,brand,gender,name,conc,ml,full:d.n,img:d.i,price:vivo?vivo.p:d.p,ref:vivo?vivo.r:d.r,dias,stale:dias>validade,tipo:tipoDe(d.n),h:d.h||0};
+    return {id:i,brand,gender,name,conc,ml,full:d.n,img:d.i,price:vivo?vivo.p:d.p,ref:vivo?vivo.r:d.r,dias,stale:dias>validade,tipo:tipoDe(d.n),h:d.h||0,novo:!!d.e&&idade(d.e)<=7};
   });
   const sel=$("brand"),atual=sel.value;sel.length=1;
   [...new Set(P.map(p=>p.brand))].sort().forEach(b=>{const o=document.createElement("option");o.textContent=b;sel.appendChild(o)});
@@ -295,21 +319,79 @@ function tipoDe(n){
   if(/lo[çc][ãa]o|\bcreme\b|hidratante|lotion|\bcream\b|butter/i.test(n))return "Cremes e loções";
   return "Perfumes";
 }
+// um card (grade e vitrines); na vitrine a foto que não abrir tira o card da linha (vitrine só com foto real)
+function cardHTML(p,vit){
+  const k=esc(p.full).replace(/'/g,"&#39;");
+  const foto=vit?`<div class="pic"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.img)}" data-g="${esc(fotoGrande(p.img))}" alt="${esc(p.full)}" onerror="fotoFalhou(this)"></div>`:pic(p);
+  return `<div class="card">${foto}<div class="brand">${esc(p.brand)}</div><div class="name">${esc(p.name)}</div><div class="tags">${p.h?"🔥 Em alta · ":""}${p.novo?"Novidade · ":""}${p.gender}${p.conc?" · "+p.conc:""}${p.ml?" · "+p.ml+" ml":""}</div>${precoCard(p)}${cart[p.full]?`<div class="qty"><button data-n="${k}" data-d="-1">−</button><span>${cart[p.full]}</span><button data-n="${k}" data-d="1">+</button></div>`:`<button data-n="${k}" data-d="1">Adicionar</button>`}</div>`;
+}
+// ===== vitrines e atalhos (?cat=) =====
+// casas árabes (padrão; ajustar aqui): entram em "Árabes em alta"
+const ARABES=new RegExp("\\b("+["Lattafa","Maison Alhambra","Armaf","Al Haramain","Al Wataniah","Rasasi","Afnan","French Avenue","Dar El Ward","Orientica","Rayhaan","Asdaaf","Zimaya","Bharara","Ajmal","Swiss Arabian","Nusuk","Emper","Fragrance World","Paris Corner","Khadlaj","Ard Al Zaafaran","Arabiyat","Al Rehab","Hamidi","Mawwal","Gulf Orchid","Ahmed Al Maghribi","Riiffs","Maison Asrar","Arabian Oud","Bait Al Bakhoor","Ajyad","Dkhoon","Dkhoni","Ateej"].join("|")+")\\b","i");
+const CATS={
+  mais:{t:"Mais procurados",f:p=>p.h>0},
+  novidades:{t:"Novidades",f:p=>p.novo},
+  kits:{t:"Kits para presente",f:p=>p.tipo==="Kits"},
+  arabes:{t:"Árabes em alta",f:p=>ARABES.test(p.full)},
+  ate150:{t:"Até R$ 150",f:p=>!p.stale&&p.price<=150},
+  "150a300":{t:"De R$ 150 a R$ 300",f:p=>!p.stale&&p.price>150&&p.price<=300},
+  acima300:{t:"Acima de R$ 300",f:p=>!p.stale&&p.price>300},
+  masculino:{t:"Masculinos",f:p=>p.gender==="Masculino"},
+  feminino:{t:"Femininos",f:p=>p.gender==="Feminino"}
+};
+const ORDEM_VIT=["mais","novidades","kits","arabes","ate150","150a300","acima300","masculino","feminino"];
+let CAT="";
+// sorteio do dia: o mesmo para todos os clientes no mesmo dia (data de Brasília)
+const DIA_BR=new Date().toLocaleDateString("en-CA",{timeZone:"America/Sao_Paulo"});
+function sorteio(L,semente){
+  let h=1779033703^semente.length;for(const c of semente){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}
+  let a=h>>>0;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const r=[...L];for(let i=r.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r;
+}
+const FALHOU=new Set();
+function fotoFalhou(img){FALHOU.add(img.alt);const c=img.closest(".card"),l=c&&c.parentNode;if(c)c.remove();if(l&&!l.children.length)l.closest(".vit").hidden=true}
+// itens de uma vitrine: só com foto real e preço válido; em alta primeiro, depois o sorteio do dia
+function itensVitrine(c){
+  const ok=P.filter(p=>p.img&&!p.stale&&!FALHOU.has(p.full)&&CATS[c].f(p));
+  if(c==="mais")return sorteio(ok.filter(p=>p.h<=80).sort((a,b)=>a.h-b.h),DIA_BR+c).slice(0,16); // 12 do dia entre os 80 mais procurados (+4 de reserva)
+  const alta=ok.filter(p=>p.h).sort((a,b)=>a.h-b.h);
+  return [...alta,...sorteio(ok.filter(p=>!p.h),DIA_BR+c)].slice(0,16);
+}
+function renderVitrines(){
+  const box=$("vitrines"),pos={};
+  box.querySelectorAll(".linha").forEach(l=>pos[l.dataset.c]=l.scrollLeft); // mantém a rolagem lateral ao adicionar item
+  box.innerHTML=ORDEM_VIT.map(c=>{const L=itensVitrine(c);if(L.length<4)return "";
+    return `<div class="vit"><h2><span>${esc(CATS[c].t)}</span><button type="button" data-cat="${c}">Ver todos</button></h2><div class="linha" data-c="${c}">${L.map(p=>cardHTML(p,true)).join("")}</div></div>`}).join("");
+  box.querySelectorAll(".linha").forEach(l=>{if(pos[l.dataset.c])l.scrollLeft=pos[l.dataset.c]});
+}
+const naInicial=()=>!$("q").value.trim()&&!$("tipo").value&&!$("gen").value&&!$("brand").value&&!CAT;
+// aplica um atalho: kits e gênero usam os filtros da tela; os outros, um filtro próprio (com "Limpar")
+function aplicarCat(c,rolar){
+  if(!CATS[c])return;
+  ["q","tipo","gen","brand"].forEach(id=>$(id).value="");CAT="";
+  if(c==="kits")$("tipo").value="Kits";else if(c==="masculino")$("gen").value="Masculino";else if(c==="feminino")$("gen").value="Feminino";else CAT=c;
+  LIMIT=60;desenharChips();marcarUrl(c);render();
+  if(rolar)$("count").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function marcarUrl(c){try{const u=new URL(location.href);if(c)u.searchParams.set("cat",c);else u.searchParams.delete("cat");history.replaceState(null,"",u)}catch(e){}}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-cat]");if(b)aplicarCat(b.dataset.cat,true)});
+$("catLimpar").onclick=()=>{CAT="";marcarUrl("");render()};
 function render(){
   const q=$("q").value.trim().toLowerCase(),g=$("gen").value,b=$("brand").value,s=$("sort").value,t=$("tipo").value;
   const toks=palavras(q),achados=ACHADOS[q];
-  let L=P.filter(p=>(!t||p.tipo===t)&&(!g||p.gender===g)&&(!b||p.brand===b)&&(!q||(achados&&achados.has(p.full))||toks.every(t=>norm(p.full).includes(t))));
-  // página inicial (sem busca nem filtro): só os em alta do dia, na ordem de popularidade
-  const temAlta=P.some(p=>p.h),vitrine=!q&&!t&&!g&&!b&&!VER_TODOS&&temAlta;
-  if(vitrine)L=L.filter(p=>p.h).sort((a,b)=>a.h-b.h);
-  if(s==="asc")L.sort((a,b)=>a.price-b.price);else if(s==="desc")L.sort((a,b)=>b.price-a.price);else if(s==="az")L.sort((a,b)=>a.full.localeCompare(b.full));
-  const semFiltro=!q&&!t&&!g&&!b;
-  $("todos").hidden=!temAlta||!semFiltro;
-  $("todos").textContent=vitrine?"Ver todos os produtos ("+P.length+")":"Voltar para os em alta hoje";
+  let L=P.filter(p=>(!t||p.tipo===t)&&(!g||p.gender===g)&&(!b||p.brand===b)&&(!CAT||CATS[CAT].f(p))&&(!q||(achados&&achados.has(p.full))||toks.every(t=>norm(p.full).includes(t))));
+  // "mais procurados": em alta do dia primeiro (na ordem da fonte), depois o resto
+  if(s==="pop")L.sort((a,b)=>(a.h||1e9)-(b.h||1e9));
+  else if(s==="asc")L.sort((a,b)=>a.price-b.price);else if(s==="desc")L.sort((a,b)=>b.price-a.price);else if(s==="az")L.sort((a,b)=>a.full.localeCompare(b.full));
+  const inicial=naInicial()&&P.length>0;
+  $("vitrines").hidden=!inicial;if(inicial)renderVitrines();
+  $("tituloGrade").hidden=!inicial;
+  $("catAtivo").hidden=!CAT;$("catNome").textContent=CAT?CATS[CAT].t:"";
+  $("todos").hidden=true;
   const dt=DB.atualizadoEm?new Date(DB.atualizadoEm).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"";
-  $("count").textContent=(vitrine?"🔥 Em alta hoje · "+L.length+" mais procurados":L.length+" produtos")+(L.length>LIMIT?" (mostrando "+LIMIT+")":"")+(buscando?" · buscando mais perfumes…":"")+(q&&indisponivel&&!buscando?" · busca ampliada indisponível no momento":"")+(dt&&!q?" · preços atualizados em "+dt:"");
+  $("count").textContent=L.length+" produtos"+(L.length>LIMIT?" (mostrando "+LIMIT+")":"")+(buscando?" · buscando mais perfumes…":"")+(q&&indisponivel&&!buscando?" · busca ampliada indisponível no momento":"")+(dt&&!q?" · preços atualizados em "+dt:"");
   $("more").hidden=L.length<=LIMIT;
-  $("grid").innerHTML=L.length?L.slice(0,LIMIT).map(p=>{const k=esc(p.full).replace(/'/g,"&#39;");return `<div class="card">${pic(p)}<div class="brand">${esc(p.brand)}</div><div class="name">${esc(p.name)}</div><div class="tags">${p.h?"🔥 Em alta · ":""}${p.gender}${p.conc?" · "+p.conc:""}${p.ml?" · "+p.ml+" ml":""}</div>${precoCard(p)}${cart[p.full]?`<div class="qty"><button data-n="${k}" data-d="-1">−</button><span>${cart[p.full]}</span><button data-n="${k}" data-d="1">+</button></div>`:`<button data-n="${k}" data-d="1">Adicionar</button>`}</div>`}).join(""):`<div class="empty">${buscando?"Procurando…":"Nenhum perfume encontrado.<br>Não achou o que procura? Peça pelo WhatsApp que consultamos para você."}</div>`;
+  $("grid").innerHTML=L.length?L.slice(0,LIMIT).map(p=>cardHTML(p,false)).join(""):`<div class="empty">${buscando?"Procurando…":"Nenhum perfume encontrado.<br>Não achou o que procura? Peça pelo WhatsApp que consultamos para você."}</div>`;
 }
 function totals(){let n=0,t=0,c=0;for(const k in cart){const p=byName(k);if(!p)continue;n+=cart[k];if(p.stale)c++;else t+=cart[k]*p.price}return{n,t,c}}
 function updateBar(){const{n,t}=totals();$("items").textContent=n?n+(n>1?" itens":" item"):"Nenhum item";$("total").textContent=brlV(t)}
@@ -409,10 +491,34 @@ $("foto").addEventListener("click",e=>{if(e.target.id==="foto")$("foto").close()
     for(const n in EXTRA){if(ja.has(n))delete EXTRA[n];else DB.produtos.push(EXTRA[n])}
     $("marca").textContent=CFG.marca||"Perfumes importados";
     document.title=(CFG.marca||"Catálogo de perfumes")+" — orçamento";
-    build();render();updateBar();
+    build();
+    // atalho na URL (?cat=kits, arabes, novidades, masculino, feminino...), também no link de lojista
+    const cat=(new URLSearchParams(location.search).get("cat")||"").toLowerCase();
+    if(CATS[cat])aplicarCat(cat,false);else render();
+    updateBar();mostrarCampanha();mostrarZap();
     ULTIMA_CARGA=Date.now();
   }catch(e){$("count").textContent="Não foi possível carregar o catálogo. Tente novamente em instantes."}
 })();
+// faixa de campanha (config.json → "campanha": {"texto","cor","corTexto","cat"}); texto vazio = some
+function mostrarCampanha(){
+  const c=CFG.campanha||{},a=$("campanha"),t=String(c.texto||"").trim();
+  if(!t){a.hidden=true;return}
+  const cat=CATS[c.cat]?c.cat:"";
+  a.innerHTML=esc(t)+(cat?'<span class="cv">Ver →</span>':"");
+  if(/^#[0-9a-f]{3,8}$/i.test(c.cor||""))a.style.background=c.cor;
+  if(/^#[0-9a-f]{3,8}$/i.test(c.corTexto||""))a.style.color=c.corTexto;
+  try{const u=new URL(location.href);if(cat)u.searchParams.set("cat",cat);a.href=u.pathname+u.search}catch(e){}
+  a.onclick=e=>{e.preventDefault();if(cat)aplicarCat(cat,true)};
+  a.style.cursor=cat?"pointer":"default";
+  a.hidden=false;
+}
+// botão de WhatsApp: ajuda para escolher (no link de lojista, vai para o número do lojista)
+function mostrarZap(){
+  const z=$("zap"),n=String(CFG.whatsapp||"");
+  if(!/^\d{10,15}$/.test(n)||n==="5500000000000"){z.hidden=true;return}
+  z.href="https://wa.me/"+n+"?text="+encodeURIComponent("Oi, quero ajuda para escolher um perfume");
+  z.hidden=false;
+}
 // atualização automática dos preços, sem recarregar a página (mantém orçamento, busca e posição na tela):
 // ao voltar para a aba depois de 10 min e a cada 30 min com a página visível
 let ULTIMA_CARGA=0,ATUALIZANDO=false;
