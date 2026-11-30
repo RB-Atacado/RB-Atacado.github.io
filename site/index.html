@@ -275,7 +275,7 @@ function build(){
   const validade=Number(CFG.diasPrecoValido)||7;
   P=DB.produtos.map((d,i)=>{
     // marca: ignora o tipo no começo do nome ("Kit Perfume", "Combo", "Body Splash"...), que não é marca
-    const base=d.n.replace(/^(?:(?:kit|combo|perfumes?|perf\.?|body\s+(?:splash|mist)|hair\s+mist|col[oô]nia|[oó]leo|concentrado|creme|corporal|hidratante|lo[çc][ãa]o)\s+(?:de\s+)?)+/i,"");
+    const base=d.n.replace(/^(?:(?:kit|combo|perfumes?|perf\.?|body\s+(?:splash|mist)|hair\s+mist|col[oô]nia|[oó]leo|concentrado|creme|corporal|hidratante|lo[çc][ãa]o|masculino|feminino|unissex)\s+(?:de\s+)?)+/i,"");
     const brand=BRANDS.find(b=>base.startsWith(b))||BRANDS.find(b=>d.n.startsWith(b))||BRANDS.find(b=>d.n.includes(" "+b+" "))||base.split(" ")[0]||d.n.split(" ")[0];
     const gender=/Masculino/i.test(d.n)?"Masculino":/Feminino/i.test(d.n)?"Feminino":/Victoria's Secret/i.test(d.n)&&!/Unissex/i.test(d.n)?"Feminino":"Unissex";
     const name=d.n.replace(brand,"").replace(/\s+/g," ").trim().replace(/\s*(Eau de Parfum|Eau de Toilette|Extrait de Parfum|Parfum)\s*/i," ").replace(/\s+(Masculino|Feminino|Unissex)\b/i,"").replace(/\s*\d+\s*ML\b/i,"").trim();
