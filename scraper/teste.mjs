@@ -29,6 +29,7 @@ const modelo = (href, nome) => `
 const pagina = (total, corpo) => `<body><h1>(${total} Resultados)</h1>${corpo}</body>`;
 
 let modo = "normal", modoAlta = false;
+const vig = { siteOk: true, siteEm: "2026-11-20T03:00:00Z", mainEm: "2026-11-20T03:00:00Z", runs: [], jobs: {} };
 const pedidos = [], alertas = [];
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
@@ -93,6 +94,13 @@ const server = http.createServer((req, res) => {
 <li class="ficha-olfativa-piramide-heart"><ul class="ficha-olfativa-notas"><li>Café</li></ul></li><li class="ficha-olfativa-piramide-base"><ul class="ficha-olfativa-notas"><li>Baunilha</li></ul></li></ul>
 <section class="ficha-olfativa-card"><h3>Quando usar</h3><ul><li><span style="width: 90%"></span>Inverno</li><li><span style="width: 20%"></span>Verão</li></ul></section>
 <div class="ficha-olfativa-rodape"><ul class="ficha-olfativa-badges"><li><span class="ficha-olfativa-badge-rotulo">Duração</span> Longa Duração</li><li><span class="ficha-olfativa-badge-rotulo">Rastro</span> Forte</li></ul></div></body>`);
+  // vigia: site, API do GitHub e data.json da main (falsos)
+  if (u.pathname === "/vsite/") { if (!vig.siteOk) { res.statusCode = 503; return fim("fora"); } return fim("<html><body>ok</body></html>"); }
+  if (u.pathname === "/vsite/data.json") { res.setHeader("content-type", "application/json"); return fim(JSON.stringify({ atualizadoEm: vig.siteEm, produtos: [{ n: "x" }] })); }
+  if (u.pathname === "/vraw/site/data.json") { res.setHeader("content-type", "application/json"); return fim(JSON.stringify({ atualizadoEm: vig.mainEm, produtos: [] })); }
+  if (u.pathname === "/vapi/repos/o/r/actions/runs") { res.setHeader("content-type", "application/json"); return fim(JSON.stringify({ workflow_runs: vig.runs })); }
+  const mj = /^\/vapi\/repos\/o\/r\/actions\/runs\/(\d+)\/jobs$/.exec(u.pathname);
+  if (mj) { res.setHeader("content-type", "application/json"); return fim(JSON.stringify({ jobs: vig.jobs[mj[1]] || [] })); }
   res.statusCode = 404;
   fim("não");
 });
@@ -443,6 +451,29 @@ try {
   r = await rodar("publicar.mjs", [], { ...SAIDA_V, PUBLICAR_FORCADO: "1" });
   assert.equal(r.status, 0, r.out); assert.ok(ler("data-valida.json").produtos.length < 100, "forçado publica");
   passo("validação antes de publicar (itens, preço zerado, variação, cotação, privacidade; bloqueia, mantém o anterior e avisa 1 vez)");
+
+  // vigia de hora em hora: site fora do ar, CI/privacidade e publicação com erro, site atrás da main
+  const VG = { VIGIA_SITE: `${FONTE}/vsite/`, VIGIA_API: `${FONTE}/vapi`, VIGIA_RAW: `${FONTE}/vraw`, VIGIA_REPO: "o/r", VIGIA_ESTADO: arq("vigia.json") };
+  const run = (id, name, conclusion) => ({ id, name, conclusion, status: "completed", head_sha: `abc${id}def0`, html_url: `https://x/${id}` });
+  const vigiar = async () => { alertas.length = 0; const s = await rodar("vigia.mjs", [], VG); assert.equal(s.status, 0, s.out); return alertas.map((a) => a.text); };
+  vig.runs = [run(1, "CI", "failure")];
+  assert.deepEqual(await vigiar(), [], "1ª execução: só registra o que já existia");
+  vig.runs.unshift(run(2, "CI", "failure")); vig.jobs[2] = [{ name: "Testes (coletor e servidor)", conclusion: "success" }, { name: "Privacidade do site público", conclusion: "failure" }];
+  let av = await vigiar();
+  assert.equal(av.length, 1); assert.match(av[0], /CHECAGEM DE PRIVACIDADE falhou no commit abc2def.*Privacidade do site público.*NÃO foi publicado/s);
+  assert.deepEqual(await vigiar(), [], "a mesma falha não avisa de novo");
+  vig.runs.unshift(run(3, "Atualizar catálogo", "failure"), run(4, "CI", "cancelled"), run(5, "CI", "success"));
+  av = await vigiar(); assert.equal(av.length, 1); assert.match(av[0], /PUBLICAÇÃO do site falhou/);
+  vig.siteOk = false;
+  assert.deepEqual(await vigiar(), [], "1 falha só: pode ser instabilidade");
+  av = await vigiar(); assert.equal(av.length, 1); assert.match(av[0], /FORA DO AR/);
+  assert.deepEqual(await vigiar(), [], "continua fora: não repete");
+  vig.siteOk = true;
+  av = await vigiar(); assert.equal(av.length, 1); assert.match(av[0], /voltou/);
+  vig.mainEm = "2026-11-20T06:00:00Z";
+  av = await vigiar(); assert.equal(av.length, 1); assert.match(av[0], /não chegaram ao site/);
+  assert.deepEqual(await vigiar(), [], "atraso já avisado");
+  passo("vigia de hora em hora (site fora do ar e volta, privacidade/CI e publicação com erro, site atrás da main; avisa 1 vez)");
 
   console.log(`\nTESTE OK (${ok} verificações)`);
 } finally {
