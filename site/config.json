@@ -4,5 +4,11 @@
   "mostrarFotos": true,
   "titulo": "RB Atacado — perfumes importados",
   "api": "https://catalogo-api.54.20.178.81.sslip.io",
-  "marca": "RB Atacado"
+  "marca": "RB Atacado",
+  "campanha": {
+    "texto": "Especial de Natal: kits para presente",
+    "cor": "#8b1e2d",
+    "corTexto": "#ffffff",
+    "cat": "kits"
+  }
 }

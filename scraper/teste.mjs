@@ -302,6 +302,8 @@ try {
   assert.equal(antigo.id, "9001", "o antigo ganhou o número do modelo");
   assert.deepEqual(antigo.o.map((x) => x[2]).sort(), ["333", "444"], "ofertas juntadas, sem duplicar o produto");
   assert.ok(bam.produtos.some((p) => p.id === "9002"), "modelo novo entrou");
+  assert.equal(bam.produtos.find((p) => p.id === "9002").e, HOJE, "item novo guarda a data de entrada (vitrine Novidades)");
+  assert.equal(antigo.e, undefined, "item antigo juntado não vira novidade");
   assert.deepEqual(bam.produtos.find((p) => p.id === "o8001")?.o, [[0, 40, "7777", t0]], "kit sem modelo entra como item próprio");
   assert.ok(eam.ampliacao.tentados["0:6666"], "não achou: tenta de novo depois");
   assert.deepEqual(eam.fila.map((f) => f.k), ["0:6666"], "resolvidas saem da fila");
@@ -400,7 +402,7 @@ try {
   assert.equal(x.r, "0-111,1-222");
   assert.equal(x.a, HOJE);
   assert.deepEqual(Object.keys(pub).sort(), ["atualizadoEm", "produtos"]);
-  for (const p of pub.produtos) assert.ok(Object.keys(p).every((k) => ["a", "h", "i", "n", "p", "r"].includes(k)) && ["a", "i", "n", "p", "r"].every((k) => k in p), JSON.stringify(p));
+  for (const p of pub.produtos) assert.ok(Object.keys(p).every((k) => ["a", "e", "h", "i", "n", "p", "r"].includes(k)) && ["a", "i", "n", "p", "r"].every((k) => k in p), JSON.stringify(p));
   for (const proibido of ["US$", "usd", "Loja Alfa", "Loja Beta", "margem", "0.35", "cotacao"]) assert.ok(!txt.includes(proibido), `data.json contém "${proibido}"`);
   passo(`data.json público (p=${x.p}, r=${x.r}; sem US$, lojas, margem ou cotação)`);
 

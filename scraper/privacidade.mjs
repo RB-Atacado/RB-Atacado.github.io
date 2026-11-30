@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const CAMPOS = { n: "string", i: "foto", p: "preço", r: "ref", a: "data", h: "posição" };
+const CAMPOS = { n: "string", i: "foto", p: "preço", r: "ref", a: "data", h: "posição", e: "data de entrada" };
 const OBRIGATORIOS = ["n", "i", "p", "r", "a"];
 const INTERNO = /US\$|\busd\b|\bmargem\b|\bcusto\b|\bcota[cç][aã]o\b|\bacrescimo\b/i;
 
@@ -39,6 +39,7 @@ export function verificarDados(txt, proibidos = []) {
     if (!(typeof p.r === "string" && /^\d-[\w.-]+(,\d-[\w.-]+)*$/.test(p.r))) conta("referência em formato inesperado", i);
     if (!(typeof p.a === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.a))) conta("data em formato inesperado", i);
     if ("h" in p && !(Number.isInteger(p.h) && p.h > 0)) conta("posição em formato inesperado", i);
+    if ("e" in p && !(typeof p.e === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.e))) conta("data de entrada em formato inesperado", i);
     if (typeof p.n === "string" && INTERNO.test(p.n)) conta("texto interno no nome (US$, margem, custo ou cotação)", i);
   });
   for (const [m, l] of Object.entries(ruins)) erros.push(`${l.length} item(ns) com ${m} (ex.: posição ${l.slice(0, 3).join(", ")})`);
