@@ -448,6 +448,10 @@ try {
   assert.equal(alertas.length, 1); assert.match(alertas[0].text, /BLOQUEADA pela validação/); assert.ok(!/Loja Alfa|US\$/.test(alertas[0].text));
   r = await rodar("publicar.mjs", [], SAIDA_V);
   assert.equal(r.status, 3); assert.equal(alertas.length, 1, "mesmo problema no mesmo dia: não repete o aviso");
+  writeFileSync(arq("segurar"), "");
+  r = await rodar("publicar.mjs", [], { ...SAIDA_V, PUBLICAR_FORCADO: "1", SEGURAR_SITE: arq("segurar") });
+  assert.equal(r.status, 0, r.out); assert.match(r.out, /Publicação segurada/); assert.equal(ler("data-valida.json").produtos.length, 100, "segurado: não grava");
+  rmSync(arq("segurar"));
   r = await rodar("publicar.mjs", [], { ...SAIDA_V, PUBLICAR_FORCADO: "1" });
   assert.equal(r.status, 0, r.out); assert.ok(ler("data-valida.json").produtos.length < 100, "forçado publica");
   passo("validação antes de publicar (itens, preço zerado, variação, cotação, privacidade; bloqueia, mantém o anterior e avisa 1 vez)");
