@@ -28,8 +28,8 @@ export async function atualizarCotacao({ cliente = criarCliente(), log = console
   bruto.cotacaoEm = hoje();
   gravarJson(caminho("bruto.json"), bruto);
   log(`Cotação: R$ ${antiga} -> R$ ${nova}`);
-  publicar({ log });
-  return { mudou: true, antiga, nova };
+  const pub = await publicar({ log });
+  return { mudou: true, antiga, nova, publicado: pub.ok };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
