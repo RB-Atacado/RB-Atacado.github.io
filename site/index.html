@@ -118,6 +118,10 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .linha .card:nth-child(n+13){display:none}
 .tituloGrade{margin:0 2px 10px;font-size:clamp(12px,3.1vw,13.5px);font-weight:700;letter-spacing:.2em;text-transform:uppercase}
 #catAtivo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 12px}
+#count,#catAtivo{scroll-margin-top:60px}
+.vit h2 .acoes{display:flex;align-items:center;gap:6px}
+.vit h2 .seta{display:none;width:30px;height:30px;padding:0;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:18px;line-height:1;text-decoration:none;letter-spacing:0}
+.vit h2 .seta:hover{border-color:var(--ink)}
 #catAtivo b{font-size:clamp(12px,3.1vw,13.5px);font-weight:700;letter-spacing:.2em;text-transform:uppercase}
 #catAtivo button{padding:6px 10px;font-size:10.5px;letter-spacing:.1em}
 /* botão de WhatsApp (acima da barra do orçamento, sem cobrir "Ver orçamento") */
@@ -165,6 +169,9 @@ a.btn{display:block;text-align:center;text-decoration:none}
   .bar b{font-size:17px}
   .bar .btn{padding:13px 20px;height:auto;font-size:11.5px}
   .linha{grid-auto-columns:220px}
+  .vit h2 .seta{display:inline-flex;align-items:center;justify-content:center}
+  .vit h2 .acoes button[data-cat]{margin-left:8px}
+  #count,#catAtivo{scroll-margin-top:190px}
   #zap{right:24px;bottom:96px}
 }
 </style>
@@ -267,7 +274,9 @@ function pic(p){
 function build(){
   const validade=Number(CFG.diasPrecoValido)||7;
   P=DB.produtos.map((d,i)=>{
-    const brand=BRANDS.find(b=>d.n.startsWith(b))||BRANDS.find(b=>d.n.includes(" "+b+" "))||d.n.split(" ")[0];
+    // marca: ignora o tipo no começo do nome ("Kit Perfume", "Combo", "Body Splash"...), que não é marca
+    const base=d.n.replace(/^(?:(?:kit|combo|perfumes?|perf\.?|body\s+(?:splash|mist)|hair\s+mist|col[oô]nia|[oó]leo|concentrado|creme|corporal|hidratante|lo[çc][ãa]o)\s+(?:de\s+)?)+/i,"");
+    const brand=BRANDS.find(b=>base.startsWith(b))||BRANDS.find(b=>d.n.startsWith(b))||BRANDS.find(b=>d.n.includes(" "+b+" "))||base.split(" ")[0]||d.n.split(" ")[0];
     const gender=/Masculino/i.test(d.n)?"Masculino":/Feminino/i.test(d.n)?"Feminino":/Victoria's Secret/i.test(d.n)&&!/Unissex/i.test(d.n)?"Feminino":"Unissex";
     const name=d.n.replace(brand,"").replace(/\s+/g," ").trim().replace(/\s*(Eau de Parfum|Eau de Toilette|Extrait de Parfum|Parfum)\s*/i," ").replace(/\s+(Masculino|Feminino|Unissex)\b/i,"").replace(/\s*\d+\s*ML\b/i,"").trim();
     const conc=(d.n.match(/Eau de Parfum|Eau de Toilette|Extrait de Parfum/i)||[""])[0];
@@ -361,7 +370,7 @@ function renderVitrines(){
   const box=$("vitrines"),pos={};
   box.querySelectorAll(".linha").forEach(l=>pos[l.dataset.c]=l.scrollLeft); // mantém a rolagem lateral ao adicionar item
   box.innerHTML=ORDEM_VIT.map(c=>{const L=itensVitrine(c);if(L.length<4)return "";
-    return `<div class="vit"><h2><span>${esc(CATS[c].t)}</span><button type="button" data-cat="${c}">Ver todos</button></h2><div class="linha" data-c="${c}">${L.map(p=>cardHTML(p,true)).join("")}</div></div>`}).join("");
+    return `<div class="vit"><h2><span>${esc(CATS[c].t)}</span><span class="acoes"><button type="button" class="seta" data-mover="-1" aria-label="Anteriores">‹</button><button type="button" class="seta" data-mover="1" aria-label="Próximos">›</button><button type="button" data-cat="${c}">Ver todos</button></span></h2><div class="linha" data-c="${c}">${L.map(p=>cardHTML(p,true)).join("")}</div></div>`}).join("");
   box.querySelectorAll(".linha").forEach(l=>{if(pos[l.dataset.c])l.scrollLeft=pos[l.dataset.c]});
 }
 const naInicial=()=>!$("q").value.trim()&&!$("tipo").value&&!$("gen").value&&!$("brand").value&&!CAT;
@@ -371,10 +380,12 @@ function aplicarCat(c,rolar){
   ["q","tipo","gen","brand"].forEach(id=>$(id).value="");CAT="";
   if(c==="kits")$("tipo").value="Kits";else if(c==="masculino")$("gen").value="Masculino";else if(c==="feminino")$("gen").value="Feminino";else CAT=c;
   LIMIT=60;desenharChips();marcarUrl(c);render();
-  if(rolar)$("count").scrollIntoView({behavior:"smooth",block:"start"});
+  if(rolar)($("catAtivo").hidden?$("count"):$("catAtivo")).scrollIntoView({behavior:"smooth",block:"start"});
 }
 function marcarUrl(c){try{const u=new URL(location.href);if(c)u.searchParams.set("cat",c);else u.searchParams.delete("cat");history.replaceState(null,"",u)}catch(e){}}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-cat]");if(b)aplicarCat(b.dataset.cat,true)});
+// setas (computador): passa a linha para os lados
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-mover]");if(!b)return;const l=b.closest(".vit").querySelector(".linha");l.scrollBy({left:Number(b.dataset.mover)*l.clientWidth*.9,behavior:"smooth"})});
 $("catLimpar").onclick=()=>{CAT="";marcarUrl("");render()};
 function render(){
   const q=$("q").value.trim().toLowerCase(),g=$("gen").value,b=$("brand").value,s=$("sort").value,t=$("tipo").value;
