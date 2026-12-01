@@ -46,7 +46,7 @@ header p{display:none}
 .chip{flex:0 0 auto;padding:8px 14px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:0;white-space:nowrap}
 .chip.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .chipFim{flex:0 0 6px}
-.filtros .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.filtros .tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
 .filtros .tools select{width:100%;min-width:0}
 /* vitrine */
 main{max-width:1180px;margin:0 auto;padding:clamp(12px,3.4vw,22px) clamp(10px,3vw,14px) 24px}
@@ -127,13 +127,70 @@ a.btn{display:block;text-align:center;text-decoration:none}
 /* botão de WhatsApp (acima da barra do orçamento, sem cobrir "Ver orçamento") */
 #zap{position:fixed;right:14px;bottom:calc(64px + 14px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.22);z-index:7;text-decoration:none}
 #zap svg{width:28px;height:28px}
+/* selo da vitrine ("Presente") */
+.pic{position:relative}
+.selo{position:absolute;left:8px;top:8px;z-index:1;background:#b8975a;color:#111;font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 7px;pointer-events:none}
+/* ===== tema de Natal (config.json → "natal"; fora das datas some tudo) ===== */
+#natalFaixa{display:flex;align-items:center;justify-content:center;gap:4px 10px;flex-wrap:wrap;background:#7a1626;color:#fff;text-align:center;padding:clamp(8px,2vw,10px) 14px;font-size:clamp(11px,2.8vw,13px);letter-spacing:.06em;line-height:1.4}
+#natalFaixa b{color:#e6cc96;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+body.temaNatal .faixa{display:none}
+.natal{display:flex;flex-direction:column;min-width:0;gap:clamp(24px,5vw,34px);margin-bottom:clamp(28px,6vw,44px)}
+.nSerif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600}
+.nHero{position:relative;overflow:hidden;background:linear-gradient(135deg,#123a2c 0%,#0c2a20 100%);color:#fff;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:10px;padding:clamp(22px,4.5vw,56px) clamp(18px,4vw,56px)}
+.nHero>*{position:relative}
+.natal>*{min-width:0}
+.nKick{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#e6cc96;font-weight:600}
+.nHero h2{margin:10px 0 8px;font-size:clamp(32px,6.4vw,66px);line-height:1.02}
+.nHero h2 i{color:#e6cc96;font-weight:500}
+.nHero p{margin:0 0 20px;font-size:clamp(12px,1.7vw,15px);line-height:1.6;color:#d8e4de;max-width:46ch}
+.nCta{display:flex;gap:10px;flex-wrap:wrap}
+.nCta button{min-height:46px;padding:0 20px;border:1px solid #e6cc96;border-radius:0;background:#e6cc96;color:#111;font:inherit;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.nCta button.o{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.nCta button:hover{filter:brightness(1.08)}
+.nConta{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#e6cc96}
+.nConta b{font-size:22px;color:#fff;letter-spacing:0}
+.nArte{display:flex;align-items:center;justify-content:center}
+.nArte svg{width:min(100%,340px);height:auto}
+.neve{position:absolute!important;inset:0;pointer-events:none;overflow:hidden}
+.neve i{position:absolute;top:-10px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.5;animation:nCai linear infinite}
+.neve i:nth-child(1){left:8%;animation-duration:9s}
+.neve i:nth-child(2){left:22%;width:3px;height:3px;animation-duration:12s;animation-delay:-4s}
+.neve i:nth-child(3){left:38%;animation-duration:10s;animation-delay:-2s}
+.neve i:nth-child(4){left:55%;width:3px;height:3px;animation-duration:13s;animation-delay:-6s}
+.neve i:nth-child(5){left:70%;animation-duration:11s;animation-delay:-8s}
+.neve i:nth-child(6){left:84%;width:3px;height:3px;animation-duration:9.5s;animation-delay:-1s}
+.neve i:nth-child(7){left:93%;animation-duration:14s;animation-delay:-5s}
+@keyframes nCai{to{transform:translateY(560px) translateX(18px)}}
+@keyframes nBrilha{0%,100%{opacity:.35}50%{opacity:1}}
+.nB1{animation:nBrilha 3s ease-in-out infinite}.nB2{animation:nBrilha 4s ease-in-out infinite -1.5s}
+.nH{margin:0 2px 12px;font-size:clamp(12px,3.1vw,13.5px);font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.nQuem{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px}
+.nQuem button{aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;padding:14px;border:0;border-radius:0;color:#fff;text-align:left;cursor:pointer;font:inherit;transition:transform .25s ease}
+.nQuem button:hover{transform:translateY(-3px)}
+.nQuem small{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#e6cc96}
+.nQuem b{font-size:clamp(20px,3vw,28px);line-height:1.1}
+.nQ1{background:#16382b}.nQ2{background:#7a1626}.nQ3{background:#2b2b2b}.nQ4{background:#7a5e2c}
+.nQ4 small{color:#fff}
+.nFaixas{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.nFaixas button{border:1px solid #111;border-radius:0;background:#fff;color:#111;padding:16px 10px;text-align:center;cursor:pointer;font:inherit;transition:background .2s,color .2s}
+.nFaixas button:hover{background:#7a1626;border-color:#7a1626;color:#fff}
+.nFaixas small{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#6f6f6f}
+.nFaixas button:hover small{color:#e6cc96}
+.nFaixas b{font-size:16px;font-weight:700}
+.nAjuda{background:#f6f1e7;border:1px solid #e8dcc3;padding:clamp(16px,3vw,28px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.nAjuda h3{margin:0;font-size:clamp(22px,3.4vw,30px)}
+.nAjuda p{margin:4px 0 0;font-size:12px;color:#5f543f}
+.nAjuda a{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;background:#1a7f47;color:#fff;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
+.nConf{margin:-10px 2px 0;font-size:12px;color:#6f6f6f;letter-spacing:.04em}
+@media (max-width:640px){.nHero{grid-template-columns:minmax(0,1fr)}.nArte{order:-1}.nArte svg{width:130px}}
+@media (prefers-reduced-motion:reduce){.neve i,.nB1,.nB2{animation:none}.neve{display:none}.nQuem button{transition:none}}
 /* ===== celular (< 600 px): base ===== */
 .cab,.linhaFiltros{display:contents}
 #gen{display:none}
 .filtros{padding:clamp(8px,2vw,10px) clamp(10px,3vw,14px) 0}
 .buscaIn{padding:0 clamp(10px,3vw,14px)}
 .chip{padding:clamp(7px,1.6vw,8px) clamp(12px,3vw,14px);font-size:clamp(10.5px,2.6vw,11px)}
-.filtros .tools{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.6vw,8px);margin-top:clamp(8px,2vw,10px)}
+.filtros .tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(6px,1.6vw,8px);margin-top:clamp(8px,2vw,10px)}
 .filtros .tools select{padding:9px 8px;font-size:clamp(10.5px,2.6vw,11.5px)}
 .dlg{padding:clamp(16px,4vw,20px)}
 @media (max-width:599px){
@@ -178,6 +235,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 </head>
 <body>
 <a id="campanha" href="#" hidden></a>
+<div id="natalFaixa" hidden></div>
 <div class="faixa">Preços atualizados diariamente · Pedido finalizado pelo WhatsApp</div>
 <div class="cab">
 <header><div class="topo">
@@ -203,6 +261,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 </div>
 </div>
 <main>
+  <section class="natal" id="natal" hidden></section>
   <section class="vitrines" id="vitrines" hidden></section>
   <h2 class="tituloGrade" id="tituloGrade" hidden>Todos os produtos</h2>
   <div id="catAtivo" hidden><b id="catNome"></b><button class="btn ghost" id="catLimpar" type="button">✕ Limpar</button></div>
@@ -240,7 +299,22 @@ a.btn{display:block;text-align:center;text-decoration:none}
 </div></dialog>
 
 <script>
-const BRANDS=["Victoria's Secret","Bath & Body Works","Al Wataniah","Maison Alhambra","Carolina Herrera","Paco Rabanne","Calvin Klein","Britney Spears","Tommy Hilfiger","French Avenue","Dar El Ward","Jean Paul Gaultier","Christian Dior","Giorgio Armani","Antonio Banderas","Marina de Bourbon","Jacques Bogart","Dolce & Gabbana","Al Haramain","Jimmy Choo","Ferrari","Lancôme","Lattafa","Armaf","Rasasi","Afnan","Karma","Azzaro","Xerjoff","Bidaya","Orientica","Bharara","Animale","MontBlanc","Kenzo","Moschino","Rayhaan","Asdaaf","Zimaya","Swiss Arabian","Fragrance World","Paris Corner","Ard Al Zaafaran","Gulf Orchid","Ahmed Al Maghribi","Arabian Oud","Maison Asrar","Al Rehab","Bait Al Bakhoor"];
+const BRANDS=["Victoria's Secret","Bath & Body Works","Al Wataniah","Maison Alhambra","Carolina Herrera","Paco Rabanne","Calvin Klein","Britney Spears","Tommy Hilfiger","French Avenue","Dar El Ward","Jean Paul Gaultier","Christian Dior","Giorgio Armani","Antonio Banderas","Marina de Bourbon","Jacques Bogart","Dolce & Gabbana","Al Haramain","Jimmy Choo","Ferrari","Lancôme","Lattafa","Armaf","Rasasi","Afnan","Karma","Azzaro","Xerjoff","Bidaya","Orientica","Bharara","Animale","MontBlanc","Kenzo","Moschino","Rayhaan","Asdaaf","Zimaya","Swiss Arabian","Fragrance World","Paris Corner","Ard Al Zaafaran","Gulf Orchid","Ahmed Al Maghribi","Arabian Oud","Maison Asrar","Al Rehab","Bait Al Bakhoor",
+  // marcas com mais de uma palavra (sem isso, a marca sai cortada na primeira palavra)
+  "Issey Miyake","Elizabeth Arden","Elizabeth Taylor","Floral Street","Women'Secret","Women Secret","Yves Saint Laurent","Hugo Boss","Narciso Rodriguez","Thierry Mugler","Nina Ricci","Marc Jacobs","Karl Lagerfeld","Juicy Couture","Tom Ford","Abercrombie & Fitch","Ralph Lauren","Elie Saab","Salvador Dali","Salvatore Ferragamo","Michael Kors","Ariana Grande","Sabrina Carpenter","Cristiano Ronaldo","David Beckham","Jennifer Lopez","Donna Karan","Kate Spade","Zadig & Voltaire","Zadig Voltaire","Pepe Jeans","Philipp Plein","Ted Lapidus","Mandarina Duck","Jesus Del Pozo","Victorio & Lucchino","Roberto Capucci","Nazareno Gabrielli","Pascal Morabito","Jeanne Arthes","Chris Adams","Georges Mezotti","Franck Olivier","Pierre Bernard","Elodie Roy","Mont Anne","Instituto Español","Victorinox Swiss Army","Beverly Hills Polo Club","Parfums de Marly","Maison Francis Kurkdjian","Maison Micallef","Maison Awad","Maison de Milan","Acqua di Parma","Stéphane Humbert Lucas","Juliette Has a Gun","Boadicea The Victorious","Laboratorio Olfattivo","Tiziana Terenzi","Zirconia Prive","Stella Dustin","Smart Collection","Mini Brand Collection","Dear Body","Miss Rôse","New Brand","Aurora Scents","Novah Scents","Linn Young","Dorall Collection","Jean Rish","Galaxy Concept","Reyane Tradition","Elysees Fashion","Fragance World","Paris Bleu","Colour Me","Style & Scents","Thoq Al Hawamer","Atyab Al Marshoud","Al Absar","Assala Prime","Emper Le Chameau","Aromas Artesanales","Matin Martin","Tree Hut","Aqua Di Sorrento"];
+// grafias diferentes da mesma marca
+const MARCA_IGUAL={"Women Secret":"Women'Secret","Zadig Voltaire":"Zadig & Voltaire","Carolina Hererra":"Carolina Herrera"};
+// nome do produto para o cartão: sem marca, concentração, gênero e (fora dos kits) o tamanho, que já aparecem nas etiquetas;
+// os hífens que separavam essas partes no nome original somem ("Kit Phantom - - - + 20ML" vira "Kit Phantom · 100ML + 20ML")
+function limparNome(n,marca,kit){
+  let s=" "+(marca?n.replace(new RegExp(marca.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i")," "):n)+" ";
+  s=s.replace(/\b(?:Eau de Parfum|Eau de Toilette|Extrait de Parfum|Eau de Cologne|Edp|Edt|Parfum)\b/gi," ").replace(/\b(?:Masculino|Feminino|Unissex|Unisex)\b/gi," ");
+  if(!kit&&!/\d\s*x\s*\d/i.test(s))s=s.replace(/\s\d+(?:[.,]\d+)?\s*ML\b/i," ");
+  s=s.replace(/\s+/g," ").replace(/^ (Kit|Conjunto|Combo)( Mini)? (?:de )?(?:Perfumes?|Perf\.?)(?= )(?! e )/i,"$1$2").replace(/^ (?:Perfumes?|Perf\.?) /i,"");
+  const partes=s.replace(/(^|\s)-+(?=\s|$)/g,"|").split("|").map(x=>x.trim().replace(/^[+·]\s*$/,"")).filter(Boolean);
+  const r=partes.reduce((a,x)=>a?a+(x[0]==="+"?" ":" · ")+x:x,"").replace(/\s+/g," ").replace(/^[\s+·]+|[\s+·]+$/g,"");
+  return r||n;
+}
 const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 // olho (como em app de banco): esconde os valores na tela; a mensagem do WhatsApp continua com os preços
 let OCULTO=false;try{OCULTO=localStorage.getItem("ocultarValores")==="1"}catch(e){}
@@ -275,16 +349,20 @@ function build(){
   const validade=Number(CFG.diasPrecoValido)||7;
   P=DB.produtos.map((d,i)=>{
     // marca: ignora o tipo no começo do nome ("Kit Perfume", "Combo", "Body Splash"...), que não é marca
-    const base=d.n.replace(/^(?:(?:kit|combo|perfumes?|perf\.?|body\s+(?:splash|mist)|hair\s+mist|col[oô]nia|[oó]leo|concentrado|creme|corporal|hidratante|lo[çc][ãa]o|masculino|feminino|unissex)\s+(?:de\s+)?)+/i,"");
-    const brand=BRANDS.find(b=>base.startsWith(b))||BRANDS.find(b=>d.n.startsWith(b))||BRANDS.find(b=>d.n.includes(" "+b+" "))||base.split(" ")[0]||d.n.split(" ")[0];
+    const base=d.n.replace(/^(?:(?:kit|combo|conjunto|coffret|estojo|perfumes?|perf\.?|body\s+(?:splash|mist)|hair\s+mist|col[oô]nia|[oó]leo|concentrado|creme|corporal|hidratante|lo[çc][ãa]o|masculino|feminino|unissex|unisex|rel[oó]gio|smartwatch)\s+(?:de\s+)?)+/i,"");
+    const bl=base.toLowerCase(),nl=d.n.toLowerCase();
+    const achada=BRANDS.find(b=>bl.startsWith(b.toLowerCase()))||BRANDS.find(b=>nl.startsWith(b.toLowerCase()))||BRANDS.find(b=>nl.includes(" "+b.toLowerCase()+" "));
+    const brand0=achada||(base.split(" ")[0]==="Coffret"?"":base.split(" ")[0])||d.n.split(" ")[0];
+    const brand=MARCA_IGUAL[brand0]||brand0;
     const gender=/Masculino/i.test(d.n)?"Masculino":/Feminino/i.test(d.n)?"Feminino":/Victoria's Secret/i.test(d.n)&&!/Unissex/i.test(d.n)?"Feminino":"Unissex";
-    const name=d.n.replace(brand,"").replace(/\s+/g," ").trim().replace(/\s*(Eau de Parfum|Eau de Toilette|Extrait de Parfum|Parfum)\s*/i," ").replace(/\s+(Masculino|Feminino|Unissex)\b/i,"").replace(/\s*\d+\s*ML\b/i,"").trim();
+    const tipo=tipoDe(d.n);
+    const name=limparNome(d.n,brand0,tipo==="Kits");
     const conc=(d.n.match(/Eau de Parfum|Eau de Toilette|Extrait de Parfum/i)||[""])[0];
     const ml=(d.n.match(/(\d+)\s*ML/i)||[,""])[1];
     // preço conferido ao vivo há menos de 30 min vale sobre o da última coleta
     const vivo=AO_VIVO[d.n]&&Date.now()-AO_VIVO[d.n].em<30*60e3?AO_VIVO[d.n]:null;
     const dias=idade(vivo?vivo.a:d.a);
-    return {id:i,brand,gender,name,conc,ml,full:d.n,img:d.i,price:vivo?vivo.p:d.p,ref:vivo?vivo.r:d.r,dias,stale:dias>validade,tipo:tipoDe(d.n),h:d.h||0,novo:!!d.e&&idade(d.e)<=7};
+    return {id:i,brand,gender,name,conc,ml,full:d.n,img:d.i,price:vivo?vivo.p:d.p,ref:vivo?vivo.r:d.r,dias,stale:dias>validade,tipo,h:d.h||0,novo:!!d.e&&idade(d.e)<=7};
   });
   const sel=$("brand"),atual=sel.value;sel.length=1;
   [...new Set(P.map(p=>p.brand))].sort().forEach(b=>{const o=document.createElement("option");o.textContent=b;sel.appendChild(o)});
@@ -329,10 +407,11 @@ function tipoDe(n){
   return "Perfumes";
 }
 // um card (grade e vitrines); na vitrine a foto que não abrir tira o card da linha (vitrine só com foto real)
-function cardHTML(p,vit){
+// na vitrine usa a foto grande (a miniatura 200x200 fica serrilhada); se a grande não abrir, tenta a miniatura
+function cardHTML(p,vit,selo){
   const k=esc(p.full).replace(/'/g,"&#39;");
-  const foto=vit?`<div class="pic"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.img)}" data-g="${esc(fotoGrande(p.img))}" alt="${esc(p.full)}" onerror="fotoFalhou(this)"></div>`:pic(p);
-  return `<div class="card">${foto}<div class="brand">${esc(p.brand)}</div><div class="name">${esc(p.name)}</div><div class="tags">${p.h?"🔥 Em alta · ":""}${p.novo?"Novidade · ":""}${p.gender}${p.conc?" · "+p.conc:""}${p.ml?" · "+p.ml+" ml":""}</div>${precoCard(p)}${cart[p.full]?`<div class="qty"><button data-n="${k}" data-d="-1">−</button><span>${cart[p.full]}</span><button data-n="${k}" data-d="1">+</button></div>`:`<button data-n="${k}" data-d="1">Adicionar</button>`}</div>`;
+  const foto=vit?`<div class="pic">${selo?`<span class="selo">${esc(selo)}</span>`:""}<img loading="lazy" referrerpolicy="no-referrer" src="${esc(fotoGrande(p.img))}" data-t="${esc(p.img)}" data-g="${esc(fotoGrande(p.img))}" alt="${esc(p.full)}" onerror="fotoVit(this)"></div>`:pic(p);
+  return `<div class="card">${foto}<div class="brand">${esc(p.brand)}</div><div class="name">${esc(p.name)}</div><div class="tags">${p.h?"🔥 Em alta · ":""}${p.novo?"Novidade · ":""}${p.gender}${p.conc?" · "+p.conc:""}${p.ml&&p.tipo!=="Kits"?" · "+p.ml+" ml":""}</div>${precoCard(p)}${cart[p.full]?`<div class="qty"><button data-n="${k}" data-d="-1">−</button><span>${cart[p.full]}</span><button data-n="${k}" data-d="1">+</button></div>`:`<button data-n="${k}" data-d="1">Adicionar</button>`}</div>`;
 }
 // ===== vitrines e atalhos (?cat=) =====
 // casas árabes (padrão; ajustar aqui): entram em "Árabes em alta"
@@ -346,7 +425,12 @@ const CATS={
   "150a300":{t:"De R$ 150 a R$ 300",f:p=>!p.stale&&p.price>150&&p.price<=300},
   acima300:{t:"Acima de R$ 300",f:p=>!p.stale&&p.price>300},
   masculino:{t:"Masculinos",f:p=>p.gender==="Masculino"},
-  feminino:{t:"Femininos",f:p=>p.gender==="Feminino"}
+  feminino:{t:"Femininos",f:p=>p.gender==="Feminino"},
+  unissex:{t:"Unissex",f:p=>p.gender==="Unissex"},
+  // faixas de presente do tema de Natal
+  ate100:{t:"Presentes até R$ 100",f:p=>!p.stale&&p.price<=100},
+  ate250:{t:"Presentes até R$ 250",f:p=>!p.stale&&p.price<=250},
+  acima250:{t:"Presentes acima de R$ 250",f:p=>!p.stale&&p.price>250}
 };
 const ORDEM_VIT=["mais","novidades","kits","arabes","ate150","150a300","acima300","masculino","feminino"];
 let CAT="";
@@ -358,6 +442,7 @@ function sorteio(L,semente){
   const r=[...L];for(let i=r.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r;
 }
 const FALHOU=new Set();
+function fotoVit(img){const t=img.dataset.t;if(t&&img.getAttribute("src")!==t){img.setAttribute("src",t);return}fotoFalhou(img)}
 function fotoFalhou(img){FALHOU.add(img.alt);const c=img.closest(".card"),l=c&&c.parentNode;if(c)c.remove();if(l&&!l.children.length)l.closest(".vit").hidden=true}
 // itens de uma vitrine: só com foto real e preço válido; em alta primeiro, depois o sorteio do dia
 function itensVitrine(c){
@@ -373,12 +458,105 @@ function renderVitrines(){
     return `<div class="vit"><h2><span>${esc(CATS[c].t)}</span><span class="acoes"><button type="button" class="seta" data-mover="-1" aria-label="Anteriores">‹</button><button type="button" class="seta" data-mover="1" aria-label="Próximos">›</button><button type="button" data-cat="${c}">Ver todos</button></span></h2><div class="linha" data-c="${c}">${L.map(p=>cardHTML(p,true)).join("")}</div></div>`}).join("");
   box.querySelectorAll(".linha").forEach(l=>{if(pos[l.dataset.c])l.scrollLeft=pos[l.dataset.c]});
 }
+// ===== tema de Natal =====
+// config.json → "natal": {"ligado": true, "inicio": "12-01", "fim": "12-26", "dataLimite": "18/12"}
+// inicio/fim: "MM-DD" (vale todo ano) ou "AAAA-MM-DD"; fora das datas (ou "ligado": false) o site fica como sempre.
+// dataLimite: aparece na faixa ("Pedidos para presentear até 18/12"); vazio = a faixa sai sem data.
+let NATAL=false;
+function natalAtivo(){
+  const n=CFG.natal;if(!n||n.ligado===false)return false;
+  const ok=s=>/^(\d{4}-)?\d{2}-\d{2}$/.test(String(s||""));
+  if(!ok(n.inicio)||!ok(n.fim))return false;
+  const dia=s=>s.length===5?DIA_BR.slice(5):DIA_BR; // "MM-DD" compara só mês e dia
+  return dia(n.inicio)>=n.inicio&&dia(n.fim)<=n.fim;
+}
+function dataLimite(){
+  const s=String((CFG.natal||{}).dataLimite||"").trim();let m;
+  if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/)))return m[3]+"/"+m[2];
+  if((m=s.match(/^(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?$/)))return m[1].padStart(2,"0")+"/"+m[2].padStart(2,"0");
+  return "";
+}
+function contaNatal(){
+  const d=Math.round((Date.parse(DIA_BR.slice(0,4)+"-12-25")-Date.parse(DIA_BR))/864e5);
+  return d>1?`Faltam <b>${d}</b> dias para o Natal`:d===1?"Falta <b>1</b> dia para o Natal":d===0?"<b>Feliz Natal!</b>":"";
+}
+const NATAL_SERIF=["Presentes que","ficam na memória","Masculinos","Femininos","Unissex","Kits de presente","Precisa de ajuda para escolher?"];
+function prepararNatal(){
+  document.body.classList.add("temaNatal");
+  // fonte de títulos só com as letras usadas (poucos KB) e só quando o tema está ligado
+  const l=document.createElement("link");l.rel="stylesheet";
+  l.href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap&text="+encodeURIComponent([...new Set(NATAL_SERIF.join(""))].join(""));
+  document.head.appendChild(l);
+  const f=$("natalFaixa"),dl=dataLimite();
+  f.innerHTML=`<b>Natal ${esc(CFG.marca||"")}</b><span>Pedidos para presentear${dl?" até "+dl:""}</span>`;
+  f.hidden=false;
+  const conta=contaNatal();
+  $("natal").innerHTML=`
+  <div class="nHero">
+    <div class="neve" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div>
+      <div class="nKick">Especial de Natal</div>
+      <h2 class="nSerif">Presentes que<br><i>ficam na memória</i></h2>
+      <p>Kits e perfumes importados para todos os bolsos. Escolha, monte o orçamento e finalize pelo WhatsApp.</p>
+      <div class="nCta"><button type="button" data-cat="kits">Ver kits de Natal</button><button type="button" class="o" data-cat="ate150">Presentes até R$ 150</button></div>
+      ${conta?`<div class="nConta">${conta}</div>`:""}
+    </div>
+    <div class="nArte" aria-hidden="true"><svg viewBox="0 0 320 300" fill="none">
+      <circle cx="60" cy="50" r="2.4" fill="#e6cc96" class="nB1"/><circle cx="270" cy="40" r="3" fill="#e6cc96" class="nB2"/><circle cx="300" cy="150" r="2" fill="#fff" class="nB1"/><circle cx="24" cy="160" r="2" fill="#fff" class="nB2"/>
+      <path d="M160 18l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#e6cc96" class="nB1"/>
+      <rect x="70" y="140" width="180" height="130" fill="#7a1626"/><rect x="62" y="116" width="196" height="36" fill="#9a1f33"/>
+      <rect x="146" y="116" width="28" height="154" fill="#e6cc96"/>
+      <path d="M160 116c-22-40-70-34-62-8 6 18 44 10 62 8z" stroke="#e6cc96" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M160 116c22-40 70-34 62-8-6 18-44 10-62 8z" stroke="#e6cc96" stroke-width="9" stroke-linejoin="round"/>
+      <rect x="140" y="108" width="40" height="18" rx="4" fill="#c9a767"/>
+      <rect x="104" y="188" width="44" height="64" rx="8" fill="#fff" opacity=".12"/><rect x="176" y="200" width="44" height="52" rx="8" fill="#fff" opacity=".08"/>
+    </svg></div>
+  </div>
+  <div><h2 class="nH">Quem você vai presentear?</h2><div class="nQuem">
+    <button type="button" class="nQ1" data-cat="masculino"><small>Para ele</small><b class="nSerif">Masculinos</b></button>
+    <button type="button" class="nQ2" data-cat="feminino"><small>Para ela</small><b class="nSerif">Femininos</b></button>
+    <button type="button" class="nQ3" data-cat="unissex"><small>Para todos</small><b class="nSerif">Unissex</b></button>
+    <button type="button" class="nQ4" data-cat="kits"><small>Pronto para dar</small><b class="nSerif">Kits de presente</b></button>
+  </div></div>
+  <div><h2 class="nH">Presentes por faixa de preço</h2><div class="nFaixas">
+    <button type="button" data-cat="ate100"><small>Até</small><b>R$ 100</b></button>
+    <button type="button" data-cat="ate150"><small>Até</small><b>R$ 150</b></button>
+    <button type="button" data-cat="ate250"><small>Até</small><b>R$ 250</b></button>
+    <button type="button" data-cat="acima250"><small>Acima de</small><b>R$ 250</b></button>
+  </div></div>
+  <div class="vit" data-v="nkits"><h2><span>Kits de Natal</span><span class="acoes"><button type="button" class="seta" data-mover="-1" aria-label="Anteriores">‹</button><button type="button" class="seta" data-mover="1" aria-label="Próximos">›</button><button type="button" data-cat="kits">Ver todos</button></span></h2><div class="linha" data-c="nkits"></div></div>
+  <div class="vit" data-v="ntop"><h2><span>Mais presenteados</span><span class="acoes"><button type="button" class="seta" data-mover="-1" aria-label="Anteriores">‹</button><button type="button" class="seta" data-mover="1" aria-label="Próximos">›</button><button type="button" data-cat="mais">Ver todos</button></span></h2><div class="linha" data-c="ntop"></div></div>
+  <div class="nAjuda"><div><h3 class="nSerif">Precisa de ajuda para escolher?</h3><p>Conte para quem é o presente e o valor que quer gastar.</p></div><a id="natalZap" target="_blank" rel="noopener">Falar no WhatsApp</a></div>
+  <p class="nConf">Preços atualizados diariamente. Pedido finalizado pelo WhatsApp.</p>`;
+}
+// mesma "peça" para não repetir entre as vitrines (mesmo perfume em outro tamanho, ou o perfume que está num kit)
+const chavePeca=(marca,nome)=>norm(marca+" "+nome).replace(/\b\d+(?:[.,]\d+)?\s*ml\b/g," ").replace(/[^a-z0-9]+/g," ").trim();
+function itensNatal(){
+  const ok=P.filter(p=>p.img&&!p.stale&&!FALHOU.has(p.full));
+  const usados=new Set();
+  const pega=(L,n)=>{const r=[];for(const p of L){
+    const ks=[chavePeca(p.brand,p.name)];
+    if(p.tipo==="Kits")ks.push(chavePeca(p.brand,p.name.replace(/^(kit|conjunto|combo)( mini)?\s+/i,"").split(/[·+]/)[0]));
+    if(ks.some(k=>usados.has(k)))continue;ks.forEach(k=>usados.add(k));r.push(p);if(r.length>=n)break}return r};
+  const kits=ok.filter(p=>p.tipo==="Kits");
+  const k=pega([...kits.filter(p=>p.h).sort((a,b)=>a.h-b.h),...sorteio(kits.filter(p=>!p.h),DIA_BR+"nkits")],16);
+  const t=pega(sorteio(ok.filter(p=>p.tipo==="Perfumes"&&p.h&&p.h<=80).sort((a,b)=>a.h-b.h),DIA_BR+"ntop"),16);
+  return {nkits:k,ntop:t};
+}
+function renderNatal(){
+  const L=itensNatal();
+  $("natal").querySelectorAll(".linha").forEach(l=>{
+    const x=l.scrollLeft,itens=L[l.dataset.c]||[];
+    l.innerHTML=itens.map(p=>cardHTML(p,true,"Presente")).join("");
+    l.closest(".vit").hidden=itens.length<4;l.scrollLeft=x;
+  });
+}
 const naInicial=()=>!$("q").value.trim()&&!$("tipo").value&&!$("gen").value&&!$("brand").value&&!CAT;
 // aplica um atalho: kits e gênero usam os filtros da tela; os outros, um filtro próprio (com "Limpar")
 function aplicarCat(c,rolar){
   if(!CATS[c])return;
   ["q","tipo","gen","brand"].forEach(id=>$(id).value="");CAT="";
-  if(c==="kits")$("tipo").value="Kits";else if(c==="masculino")$("gen").value="Masculino";else if(c==="feminino")$("gen").value="Feminino";else CAT=c;
+  if(c==="kits")$("tipo").value="Kits";else if(c==="masculino")$("gen").value="Masculino";else if(c==="feminino")$("gen").value="Feminino";else if(c==="unissex")$("gen").value="Unissex";else CAT=c;
   LIMIT=60;desenharChips();marcarUrl(c);render();
   if(rolar)($("catAtivo").hidden?$("count"):$("catAtivo")).scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -395,7 +573,9 @@ function render(){
   if(s==="pop")L.sort((a,b)=>(a.h||1e9)-(b.h||1e9));
   else if(s==="asc")L.sort((a,b)=>a.price-b.price);else if(s==="desc")L.sort((a,b)=>b.price-a.price);else if(s==="az")L.sort((a,b)=>a.full.localeCompare(b.full));
   const inicial=naInicial()&&P.length>0;
-  $("vitrines").hidden=!inicial;if(inicial)renderVitrines();
+  // tema de Natal: na página inicial, o bloco de Natal fica no lugar das vitrines de sempre
+  $("natal").hidden=!(inicial&&NATAL);if(inicial&&NATAL)renderNatal();
+  $("vitrines").hidden=!inicial||NATAL;if(inicial&&!NATAL)renderVitrines();
   $("tituloGrade").hidden=!inicial;
   $("catAtivo").hidden=!CAT;$("catNome").textContent=CAT?CATS[CAT].t:"";
   $("todos").hidden=true;
@@ -502,6 +682,7 @@ $("foto").addEventListener("click",e=>{if(e.target.id==="foto")$("foto").close()
     for(const n in EXTRA){if(ja.has(n))delete EXTRA[n];else DB.produtos.push(EXTRA[n])}
     $("marca").textContent=CFG.marca||"Perfumes importados";
     document.title=(CFG.marca||"Catálogo de perfumes")+" — orçamento";
+    NATAL=natalAtivo();if(NATAL)prepararNatal();
     build();
     // atalho na URL (?cat=kits, arabes, novidades, masculino, feminino...), também no link de lojista
     const cat=(new URLSearchParams(location.search).get("cat")||"").toLowerCase();
@@ -513,7 +694,7 @@ $("foto").addEventListener("click",e=>{if(e.target.id==="foto")$("foto").close()
 // faixa de campanha (config.json → "campanha": {"texto","cor","corTexto","cat"}); texto vazio = some
 function mostrarCampanha(){
   const c=CFG.campanha||{},a=$("campanha"),t=String(c.texto||"").trim();
-  if(!t){a.hidden=true;return}
+  if(!t||NATAL){a.hidden=true;return} // no Natal a faixa vinho do tema fica no lugar da campanha
   const cat=CATS[c.cat]?c.cat:"";
   a.innerHTML=esc(t)+(cat?'<span class="cv">Ver →</span>':"");
   if(/^#[0-9a-f]{3,8}$/i.test(c.cor||""))a.style.background=c.cor;
@@ -526,9 +707,10 @@ function mostrarCampanha(){
 // botão de WhatsApp: ajuda para escolher (no link de lojista, vai para o número do lojista)
 function mostrarZap(){
   const z=$("zap"),n=String(CFG.whatsapp||"");
-  if(!/^\d{10,15}$/.test(n)||n==="5500000000000"){z.hidden=true;return}
+  if(!/^\d{10,15}$/.test(n)||n==="5500000000000"){z.hidden=true;if($("natalZap"))$("natalZap").hidden=true;return}
   z.href="https://wa.me/"+n+"?text="+encodeURIComponent("Oi, quero ajuda para escolher um perfume");
   z.hidden=false;
+  const nz=$("natalZap");if(nz)nz.href="https://wa.me/"+n+"?text="+encodeURIComponent("Oi, quero ajuda para escolher um presente de Natal");
 }
 // atualização automática dos preços, sem recarregar a página (mantém orçamento, busca e posição na tela):
 // ao voltar para a aba depois de 10 min e a cada 30 min com a página visível
