@@ -10,5 +10,11 @@
     "cor": "#8b1e2d",
     "corTexto": "#ffffff",
     "cat": "kits"
+  },
+  "natal": {
+    "ligado": true,
+    "inicio": "12-01",
+    "fim": "12-26",
+    "dataLimite": ""
   }
 }
