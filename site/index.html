@@ -182,7 +182,39 @@ body.temaNatal .faixa{display:none}
 .nAjuda p{margin:4px 0 0;font-size:12px;color:#5f543f}
 .nAjuda a{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;background:#1a7f47;color:#fff;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
 .nConf{margin:-10px 2px 0;font-size:12px;color:#6f6f6f;letter-spacing:.04em}
-@media (max-width:640px){.nHero{grid-template-columns:minmax(0,1fr)}.nArte{order:-1}.nArte svg{width:130px}}
+/* acabamento: moldura dourada fina no destaque, contador em selo, títulos com estrela, blocos com ícone e "Ver" */
+.nHero::after{content:"";position:absolute;inset:10px;border:1px solid rgba(230,204,150,.28);pointer-events:none}
+.nConta{padding:8px 14px;border:1px solid rgba(230,204,150,.5)}
+.nH{display:flex;align-items:center;gap:10px}
+.nH::before,.natal .vit h2>span:first-child::before{content:"";width:7px;height:7px;background:#b8975a;transform:rotate(45deg);flex:0 0 auto}
+.natal .vit h2>span:first-child{display:flex;align-items:center;gap:10px}
+@media (max-width:640px){.nCta .lg{display:none}}
+.nQuem button{position:relative;overflow:hidden}
+.nQuem .ic{position:absolute;top:14px;right:14px;width:34px;height:34px;color:#e6cc96;opacity:.9}
+.nQ4 .ic{color:#fff}
+.nQuem .ver{margin-top:6px;font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.85);border-bottom:1px solid rgba(255,255,255,.4);padding-bottom:1px}
+.nQuem button:hover .ver{color:#fff;border-color:#fff}
+.nFaixas button{position:relative}
+.nFaixas button::before{content:"";position:absolute;left:50%;top:-1px;width:28px;height:3px;margin-left:-14px;background:#b8975a}
+.nAjuda a{gap:10px}.nAjuda a svg{width:20px;height:20px;flex:0 0 auto}
+.nAjuda h3{display:flex;align-items:center;gap:12px}.nAjuda h3 svg{width:30px;height:30px;color:#7a1626;flex:0 0 auto}
+/* cartões das vitrines de Natal: nome em até 2 linhas e etiquetas em 1, para os cartões ficarem alinhados */
+.natal .card .name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;flex:0 0 auto}
+.natal .card .tags{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.natal .card .price{margin-top:auto}
+/* celular: destaque compacto (presente pequeno ao lado do título, botões lado a lado) para os produtos aparecerem antes */
+@media (max-width:640px){
+  .nHero{grid-template-columns:minmax(0,1fr);padding:24px 20px 22px}
+  .nArte{position:absolute!important;top:16px;right:12px}.nArte svg{width:96px}
+  .nKick{padding-right:96px}
+  .nHero h2{font-size:clamp(30px,9vw,38px);margin:8px 0 6px;padding-right:70px}
+  .nHero p{font-size:12.5px;margin-bottom:16px}
+  .nCta{flex-wrap:nowrap;gap:8px}.nCta button{flex:1 1 0;min-width:0;padding:0 8px;font-size:10px;letter-spacing:.1em;line-height:1.25}
+  .nConta{margin-top:14px}
+  .nQuem{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nQuem button{aspect-ratio:3/2;padding:12px}
+  .nQuem .ic{top:10px;right:10px;width:26px;height:26px}
+  .nFaixas{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media (prefers-reduced-motion:reduce){.neve i,.nB1,.nB2{animation:none}.neve{display:none}.nQuem button{transition:none}}
 /* ===== celular (< 600 px): base ===== */
 .cab,.linhaFiltros{display:contents}
@@ -480,6 +512,9 @@ function contaNatal(){
   const d=Math.round((Date.parse(DIA_BR.slice(0,4)+"-12-25")-Date.parse(DIA_BR))/864e5);
   return d>1?`Faltam <b>${d}</b> dias para o Natal`:d===1?"Falta <b>1</b> dia para o Natal":d===0?"<b>Feliz Natal!</b>":"";
 }
+// ícones de traço fino (dourado nos blocos)
+const PRESENTE='<rect x="3" y="9" width="18" height="12"/><path d="M2 9h20M12 9v12M12 9c-2-4-7-4-6-1 .6 1.6 4 1 6 1zm0 0c2-4 7-4 6-1-.6 1.6-4 1-6 1z"/>';
+const IC=(d,cls="ic")=>`<svg${cls?` class="${cls}"`:""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
 const NATAL_SERIF=["Presentes que","ficam na memória","Masculinos","Femininos","Unissex","Kits de presente","Precisa de ajuda para escolher?"];
 function prepararNatal(){
   document.body.classList.add("temaNatal");
@@ -498,7 +533,7 @@ function prepararNatal(){
       <div class="nKick">Especial de Natal</div>
       <h2 class="nSerif">Presentes que<br><i>ficam na memória</i></h2>
       <p>Kits e perfumes importados para todos os bolsos. Escolha, monte o orçamento e finalize pelo WhatsApp.</p>
-      <div class="nCta"><button type="button" data-cat="kits">Ver kits de Natal</button><button type="button" class="o" data-cat="ate150">Presentes até R$ 150</button></div>
+      <div class="nCta"><button type="button" data-cat="kits">Ver kits de Natal</button><button type="button" class="o" data-cat="ate150"><span class="lg">Presentes </span>até R$ 150</button></div>
       ${conta?`<div class="nConta">${conta}</div>`:""}
     </div>
     <div class="nArte" aria-hidden="true"><svg viewBox="0 0 320 300" fill="none">
@@ -513,10 +548,10 @@ function prepararNatal(){
     </svg></div>
   </div>
   <div><h2 class="nH">Quem você vai presentear?</h2><div class="nQuem">
-    <button type="button" class="nQ1" data-cat="masculino"><small>Para ele</small><b class="nSerif">Masculinos</b></button>
-    <button type="button" class="nQ2" data-cat="feminino"><small>Para ela</small><b class="nSerif">Femininos</b></button>
-    <button type="button" class="nQ3" data-cat="unissex"><small>Para todos</small><b class="nSerif">Unissex</b></button>
-    <button type="button" class="nQ4" data-cat="kits"><small>Pronto para dar</small><b class="nSerif">Kits de presente</b></button>
+    <button type="button" class="nQ1" data-cat="masculino">${IC('<rect x="6" y="8" width="12" height="13" rx="2"/><path d="M10 8V5h4v3M9 3h6"/>')}<small>Para ele</small><b class="nSerif">Masculinos</b><span class="ver">Ver →</span></button>
+    <button type="button" class="nQ2" data-cat="feminino">${IC('<circle cx="12" cy="14.5" r="6.5"/><path d="M10 8V5h4v3M9 3h6"/>')}<small>Para ela</small><b class="nSerif">Femininos</b><span class="ver">Ver →</span></button>
+    <button type="button" class="nQ3" data-cat="unissex">${IC('<rect x="2.5" y="10" width="8" height="11" rx="1.5"/><path d="M5 10V7h3v3"/><circle cx="17" cy="16" r="5"/><path d="M15.5 11V8.5h3V11"/>')}<small>Para todos</small><b class="nSerif">Unissex</b><span class="ver">Ver →</span></button>
+    <button type="button" class="nQ4" data-cat="kits">${IC(PRESENTE)}<small>Pronto para dar</small><b class="nSerif">Kits de presente</b><span class="ver">Ver →</span></button>
   </div></div>
   <div><h2 class="nH">Presentes por faixa de preço</h2><div class="nFaixas">
     <button type="button" data-cat="ate100"><small>Até</small><b>R$ 100</b></button>
@@ -526,7 +561,7 @@ function prepararNatal(){
   </div></div>
   <div class="vit" data-v="nkits"><h2><span>Kits de Natal</span><span class="acoes"><button type="button" class="seta" data-mover="-1" aria-label="Anteriores">‹</button><button type="button" class="seta" data-mover="1" aria-label="Próximos">›</button><button type="button" data-cat="kits">Ver todos</button></span></h2><div class="linha" data-c="nkits"></div></div>
   <div class="vit" data-v="ntop"><h2><span>Mais presenteados</span><span class="acoes"><button type="button" class="seta" data-mover="-1" aria-label="Anteriores">‹</button><button type="button" class="seta" data-mover="1" aria-label="Próximos">›</button><button type="button" data-cat="mais">Ver todos</button></span></h2><div class="linha" data-c="ntop"></div></div>
-  <div class="nAjuda"><div><h3 class="nSerif">Precisa de ajuda para escolher?</h3><p>Conte para quem é o presente e o valor que quer gastar.</p></div><a id="natalZap" target="_blank" rel="noopener">Falar no WhatsApp</a></div>
+  <div class="nAjuda"><div><h3 class="nSerif">${IC(PRESENTE,"")}Precisa de ajuda para escolher?</h3><p>Conte para quem é o presente e o valor que quer gastar.</p></div><a id="natalZap" target="_blank" rel="noopener">${$("zap").innerHTML}Falar no WhatsApp</a></div>
   <p class="nConf">Preços atualizados diariamente. Pedido finalizado pelo WhatsApp.</p>`;
 }
 // mesma "peça" para não repetir entre as vitrines (mesmo perfume em outro tamanho, ou o perfume que está num kit)
