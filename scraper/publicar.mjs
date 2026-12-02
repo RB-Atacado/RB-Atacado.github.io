@@ -7,7 +7,8 @@
 import { join } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { AQUI, caminho, lerJson, gravarJson, parametrosPreco, produtoPublico, normalizar, dias, hoje, lerLojas } from "./comum.mjs";
+import { AQUI, caminho, lerJson, gravarJson, parametrosPreco, produtoPublico, normalizar, dias, hoje, lerLojas, DIAS_RECENTE } from "./comum.mjs";
+const lerLojasOuVazio = () => { try { return lerLojas(); } catch { return []; } };
 import { verificarDados } from "./privacidade.mjs";
 import { alertar } from "./alerta.mjs";
 
@@ -68,8 +69,10 @@ export async function publicar({ saida = process.env.SAIDA || join(AQUI, "..", "
   const alta = bruto.alta && dias(bruto.alta.dia, hoje()) <= 2 ? bruto.alta.itens : [];
   const porId = new Map(alta.map((x, i) => [String(x.id), i + 1]));
   const porNome = new Map(alta.map((x, i) => [x.n, i + 1]));
+  // última varredura de cada loja: anúncio não visto nela saiu do ar e passa a vez para a próxima loja da ordem
+  const ctx = { varredura: lerJson(caminho("estado.json"), {}).varredura || {}, lojas: lerLojasOuVazio(), dia: hoje() };
   const produtos = bruto.produtos.map((p) => {
-    const pub = produtoPublico(p, cotacao, preco);
+    const pub = produtoPublico(p, cotacao, preco, ctx);
     if (!pub) return null;
     const h = porId.get(String(p.id)) || porNome.get(normalizar(p.n));
     if (h) pub.h = h;
@@ -91,6 +94,8 @@ export async function publicar({ saida = process.env.SAIDA || join(AQUI, "..", "
   if (erros.length) log(`::warning::PUBLICAR_FORCADO=1: publicando apesar de: ${erros.join("; ")}`);
   gravarJson(saida, novo);
   log(`Publicado: ${produtos.length} itens em ${saida} (${produtos.filter((p) => p.h).length} em alta)`);
+  // o resumo diário (coletar.sh) lê esta linha
+  log(`Itens com mais de ${DIAS_RECENTE} dias: ${produtos.filter((p) => dias(p.a, hoje()) > DIAS_RECENTE).length}`);
   return { ok: true, erros: [], itens: produtos.length };
 }
 

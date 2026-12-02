@@ -65,6 +65,9 @@ const server = http.createServer((req, res) => {
         + modelo("/locao-corporal-vs-amber-romance-236ml_9101/", "Loção Corporal Victoria's Secret Amber Romance 236ML")
         + solta("/body-splash-vs-bare-vanilla__7101/", "Loja Beta", "13,00", "881", "Body Splash Victoria's Secret Bare Vanilla 250ML")));
     }
+    // renovação de itens sem modelo: o kit "Trio" segue na loja (preço novo); o "Sumido" saiu (a busca traz outro)
+    if (loja === "loja-alfa" && /trio/i.test(q || "")) return fim(pagina(1, oferta("Loja Alfa", "41,00", "777", "Kit Perfume Asad Trio Edp 100ML")));
+    if (loja === "loja-alfa" && /sumido/i.test(q || "")) return fim(pagina(1, oferta("Loja Alfa", "12,00", "000", "Kit Outro Qualquer")));
     if (loja === "loja-alfa" && q === "perfume masculino" && pag === 1) {
       return fim(pagina(2, oferta("Loja Alfa", "18,50", "111") + oferta("Loja Alfa", "10,00", "999", "Perfume Desconhecido")));
     }
@@ -113,7 +116,7 @@ const arq = (n) => join(dir, n);
 const ler = (n) => JSON.parse(readFileSync(arq(n), "utf8"));
 const grava = (n, o) => writeFileSync(arq(n), JSON.stringify(o));
 const ENV = { DADOS_DIR: dir, FONTE_URL: FONTE, FONTE_NOME: "fonteexemplo", ESPERA_MS: "1", HOJE, DADOS_CHAVE: CHAVE, MARGEM: "0.35", ACRESCIMO_COTACAO: "0.05", DESCOBERTOS: arq("descobertos.json"),
-  EVOLUTION_URL: FONTE, EVOLUTION_INSTANCIA: "teste", EVOLUTION_APIKEY: "chave-teste", ALERTA_NUMERO: "5541000000000", AMPLIACAO_PEDIDOS: "0", AMPLIACAO_ATE: "" };
+  EVOLUTION_URL: FONTE, EVOLUTION_INSTANCIA: "teste", EVOLUTION_APIKEY: "chave-teste", ALERTA_NUMERO: "5541000000000", AMPLIACAO_PEDIDOS: "0", AMPLIACAO_ATE: "", RENOVAR_MAX: "0" };
 const rodar = (script, args = [], extra = {}) => new Promise((resolve) => {
   const f = spawn(process.execPath, [join(AQUI, script), ...args], { env: { ...process.env, ...ENV, ...extra } });
   let out = "";
@@ -457,6 +460,70 @@ try {
   r = await rodar("publicar.mjs", [], { ...SAIDA_V, PUBLICAR_FORCADO: "1" });
   assert.equal(r.status, 0, r.out); assert.ok(ler("data-valida.json").produtos.length < 100, "forçado publica");
   passo("validação antes de publicar (itens, preço zerado, variação, cotação, privacidade; bloqueia, mantém o anterior e avisa 1 vez)");
+
+  // referência do preço: anúncio que saiu do ar ou preço antigo passa a vez para a próxima loja da ordem
+  {
+    const { produtoPublico, ordenarOfertas } = await import("./comum.mjs");
+    const PR = { margem: 0.35, acrescimo: 0.05 }, L = LOJAS;
+    const ctx = (alfa, beta = "2026-11-18") => ({ varredura: { "loja-alfa": alfa, "loja-beta": beta }, lojas: L, dia: HOJE });
+    const pp = (o, c) => produtoPublico({ n: "X", o }, 5, PR, c);
+    // caso do Moschino: loja 0 com preço de 15 dias e não vista na varredura de hoje; loja 1 com preço de hoje
+    let q = pp([[0, 39, "a", "2026-11-05"], [1, 55.5, "b", HOJE]], ctx(HOJE));
+    assert.equal(q.p, Math.ceil(55.5 * 5 * 1.05 * 1.35 - 1e-9)); assert.equal(q.a, HOJE); assert.equal(q.r, "1-b,0-a", "a referência vem primeiro");
+    q = pp([[0, 10, "a", "2026-11-19"], [1, 12, "b", HOJE]], ctx(HOJE));
+    assert.equal(q.r.split(",")[0], "1-b", "loja diária: anúncio não visto na varredura de hoje saiu do ar");
+    q = pp([[0, 10, "a", "2026-11-19"], [1, 12, "b", HOJE]], ctx("2026-11-19"));
+    assert.equal(q.r.split(",")[0], "0-a", "loja ainda não varrida desde então: continua a de maior prioridade");
+    q = pp([[0, 10, "a", HOJE, "2026-11-20"], [1, 12, "b", HOJE]], ctx(HOJE));
+    assert.equal(q.r.split(",")[0], "1-b", "oferta marcada como sumida não é referência");
+    q = pp([[0, 10, "a", "2026-11-01"], [1, 12, "b", "2026-11-05"]], ctx(HOJE));
+    assert.equal(q.a, "2026-11-05", "todas antigas: fica a mais recente (o site mostra sob consulta)");
+    q = produtoPublico({ n: "X", o: [[1, 12, "b", HOJE], [0, 10, "a", HOJE]] }, 5, PR);
+    assert.equal(q.r, "0-a,1-b", "sem contexto (serviço de busca): ordem de prioridade, como antes");
+    assert.equal(ordenarOfertas({ o: [[0, 0, "z", HOJE]] }).length, 0, "preço zerado não conta");
+  }
+  passo("referência do preço: anúncio fora do ar ou preço antigo passa para a próxima loja da ordem");
+
+  // renovação: itens com preço de mais de 7 dias primeiro, até RENOVAR_MAX pedidos
+  {
+    const velhoX = { id: "5001", n: "Marca X Masculino 100ML", i: null, o: [[0, 20, "111", "2026-11-08"], [1, 30, "222", "2026-11-10"], [0, 15, "119", "2026-11-08"]] };
+    const trio = { id: "o7001", n: "Kit Asad Trio 100ML", nomeOriginal: "Kit Perfume Asad Trio Edp 100ML", o: [[0, 40, "777", "2026-11-01"]] };
+    const sumido = { id: "o7009", n: "Kit Sumido 50ML", o: [[0, 9, "888", "2026-11-02"]] };
+    const novo = { id: "o7010", n: "Kit Recente", o: [[0, 9, "889", "2026-11-19"]] };
+    const base = () => { grava("bruto.json", { versao: 1, cotacao: 5, produtos: [structuredClone(velhoX), structuredClone(trio), structuredClone(sumido), structuredClone(novo)] });
+      grava("estado.json", { varredura: { "loja-alfa": "2026-11-20", "loja-beta": "2026-11-18" }, novos: "2026-11-19" }); };
+    // teto: com RENOVAR_MAX=1 só o mais antigo (o Trio, de 01/11) é conferido
+    base(); pedidos.length = 0;
+    r = await rodar("scrape.mjs", [], { RENOVAR_MAX: "1" });
+    assert.equal(r.status, 0, r.out);
+    const ren = pedidos.filter((p) => p.startsWith("/perfume_") || (p.startsWith("/busca/") && /trio|sumido|marca|recente/i.test(decodeURIComponent(p))));
+    assert.equal(ren.length, 1, `teto de pedidos respeitado: ${ren}`); assert.match(decodeURIComponent(ren[0]), /trio/i, "o mais antigo vem primeiro");
+    // sem teto apertado: confere todos os antigos (o recente fica de fora)
+    base(); pedidos.length = 0;
+    r = await rodar("scrape.mjs", [], { RENOVAR_MAX: "50" });
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.out, /renovação \(preço com mais de 7 dias\): 3 itens na fila, 3 conferidos/);
+    assert.ok(!pedidos.some((p) => /recente/i.test(decodeURIComponent(p))), "item com preço recente não é conferido");
+    b = ler("bruto.json");
+    const px = b.produtos.find((p) => p.id === "5001"), pt = b.produtos.find((p) => p.id === "o7001"), ps = b.produtos.find((p) => p.id === "o7009");
+    assert.deepEqual(px.o.find((x) => x[2] === "111"), [0, 17, "111", HOJE], "página do modelo atualiza a loja 0");
+    assert.deepEqual(px.o.find((x) => x[2] === "222"), [1, 29, "222", HOJE], "e a loja 1");
+    assert.equal(px.o.find((x) => x[2] === "119")[4], HOJE, "anúncio que não está mais na página fica marcado como sumido");
+    assert.deepEqual(pt.o[0], [0, 41, "777", HOJE], "kit ainda na loja: preço novo");
+    assert.equal(ps.o[0][4], HOJE, "kit que saiu da loja: marcado como sumido");
+    r = await rodar("publicar.mjs", [], { SAIDA: arq("data-ren.json") });
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.out, /Itens com mais de 7 dias: 1\b/, "só o kit sumido continua antigo");
+    const pubX = ler("data-ren.json").produtos.find((p) => p.n === "Marca X Masculino 100ML");
+    assert.equal(pubX.a, HOJE); assert.equal(pubX.r.split(",")[0], "0-111", "referência: loja de maior prioridade com preço de hoje");
+    // a varredura volta a ver o anúncio sumido: a marca sai
+    grava("estado.json", { varredura: { "loja-alfa": "2026-11-15", "loja-beta": "2026-11-18" }, novos: "2026-11-19" });
+    b.produtos.find((p) => p.id === "5001").o.find((x) => x[2] === "111")[4] = HOJE; grava("bruto.json", b);
+    r = await rodar("scrape.mjs");
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(ler("bruto.json").produtos.find((p) => p.id === "5001").o.find((x) => x[2] === "111"), [0, 18.5, "111", HOJE], "varredura tira a marca de sumido");
+  }
+  passo("renovação dos preços antigos (mais antigos primeiro, teto de pedidos, anúncio sumido, kit sem modelo)");
 
   // vigia de hora em hora: site fora do ar, CI/privacidade e publicação com erro, site atrás da main
   const VG = { VIGIA_SITE: `${FONTE}/vsite/`, VIGIA_API: `${FONTE}/vapi`, VIGIA_RAW: `${FONTE}/vraw`, VIGIA_REPO: "o/r", VIGIA_ESTADO: arq("vigia.json") };

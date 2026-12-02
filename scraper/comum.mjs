@@ -364,10 +364,26 @@ export function parametrosPreco() {
     cotacaoFixa: Number(process.env.COTACAO_FIXA) || null,
   };
 }
+// preço "recente": lido há no máximo DIAS_RECENTE dias (o site mostra "sob consulta" depois de 7)
+export const DIAS_RECENTE = Number(process.env.DIAS_RECENTE || 7);
+// Ordem das ofertas para escolher a referência (a 1ª):
+//  1. ofertas boas (preço recente e anúncio ainda no ar), da loja de maior prioridade para a menor;
+//     na mesma loja, a vista mais recentemente (a loja pode republicar com outro código);
+//  2. depois as outras, da mais recente para a mais antiga (só viram referência se não houver nenhuma boa).
+// Anúncio que saiu do ar: marcado na renovação (x[4] = dia em que sumiu) ou não visto na última varredura da
+// loja (data da oferta anterior à varredura). ctx = { varredura: {slug: dia}, lojas: [{slug}], dia }.
+export function ordenarOfertas(prod, { varredura = {}, lojas = [], dia = hoje() } = {}) {
+  const todas = (prod.o || []).filter((x) => x && x[1] > 0);
+  const sumiu = (x) => !!x[4] || !!(lojas[x[0]] && varredura[lojas[x[0]].slug] && varredura[lojas[x[0]].slug] > String(x[3] || ""));
+  const boa = (x) => !sumiu(x) && dias(x[3], dia) <= DIAS_RECENTE;
+  const recente = (a, b) => String(b[3] || "").localeCompare(String(a[3] || ""));
+  const boas = todas.filter(boa).sort((a, b) => a[0] - b[0] || recente(a, b));
+  const outras = todas.filter((x) => !boa(x)).sort((a, b) => recente(a, b) || a[0] - b[0]);
+  return [...boas, ...outras];
+}
 // produto bruto -> { n, i, p, r, a } (sem loja, sem dólar, sem margem)
-export function produtoPublico(prod, cotacao, { margem, acrescimo }) {
-  // loja de maior prioridade primeiro; na mesma loja, o anúncio visto mais recentemente (a loja pode republicar com outro código)
-  const o = (prod.o || []).filter((x) => x && x[1] > 0).sort((a, b) => a[0] - b[0] || String(b[3] || "").localeCompare(String(a[3] || "")));
+export function produtoPublico(prod, cotacao, { margem, acrescimo }, ctx) {
+  const o = ordenarOfertas(prod, ctx);
   if (!o.length || !cotacao) return null;
   const ref = o[0];
   const p = Math.ceil(ref[1] * cotacao * (1 + acrescimo) * (1 + margem) - 1e-9);
