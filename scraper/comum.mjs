@@ -371,10 +371,11 @@ export const DIAS_RECENTE = Number(process.env.DIAS_RECENTE || 7);
 //     na mesma loja, a vista mais recentemente (a loja pode republicar com outro código);
 //  2. depois as outras, da mais recente para a mais antiga (só viram referência se não houver nenhuma boa).
 // Anúncio que saiu do ar: marcado na renovação (x[4] = dia em que sumiu) ou não visto na última varredura da
-// loja (data da oferta anterior à varredura). ctx = { varredura: {slug: dia}, lojas: [{slug}], dia }.
+// loja (data da oferta anterior à varredura, há 2 dias ou mais). ctx = { varredura: {slug: dia}, lojas: [{slug}], dia }.
 export function ordenarOfertas(prod, { varredura = {}, lojas = [], dia = hoje() } = {}) {
   const todas = (prod.o || []).filter((x) => x && x[1] > 0);
-  const sumiu = (x) => !!x[4] || !!(lojas[x[0]] && varredura[lojas[x[0]].slug] && varredura[lojas[x[0]].slug] > String(x[3] || ""));
+  // não visto na varredura: só conta a partir de 2 dias (1 dia fora da busca pode ser oscilação; evita preço "pulando")
+  const sumiu = (x) => !!x[4] || !!(lojas[x[0]] && varredura[lojas[x[0]].slug] && varredura[lojas[x[0]].slug] > String(x[3] || "") && dias(x[3], dia) >= 2);
   const boa = (x) => !sumiu(x) && dias(x[3], dia) <= DIAS_RECENTE;
   const recente = (a, b) => String(b[3] || "").localeCompare(String(a[3] || ""));
   const boas = todas.filter(boa).sort((a, b) => a[0] - b[0] || recente(a, b));

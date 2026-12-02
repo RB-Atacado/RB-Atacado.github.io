@@ -470,8 +470,10 @@ try {
     // caso do Moschino: loja 0 com preço de 15 dias e não vista na varredura de hoje; loja 1 com preço de hoje
     let q = pp([[0, 39, "a", "2026-11-05"], [1, 55.5, "b", HOJE]], ctx(HOJE));
     assert.equal(q.p, Math.ceil(55.5 * 5 * 1.05 * 1.35 - 1e-9)); assert.equal(q.a, HOJE); assert.equal(q.r, "1-b,0-a", "a referência vem primeiro");
+    q = pp([[0, 10, "a", "2026-11-18"], [1, 12, "b", HOJE]], ctx(HOJE));
+    assert.equal(q.r.split(",")[0], "1-b", "loja diária: anúncio que não aparece há 2 dias saiu do ar");
     q = pp([[0, 10, "a", "2026-11-19"], [1, 12, "b", HOJE]], ctx(HOJE));
-    assert.equal(q.r.split(",")[0], "1-b", "loja diária: anúncio não visto na varredura de hoje saiu do ar");
+    assert.equal(q.r.split(",")[0], "0-a", "1 dia fora da busca: ainda não troca (evita preço pulando)");
     q = pp([[0, 10, "a", "2026-11-19"], [1, 12, "b", HOJE]], ctx("2026-11-19"));
     assert.equal(q.r.split(",")[0], "0-a", "loja ainda não varrida desde então: continua a de maior prioridade");
     q = pp([[0, 10, "a", HOJE, "2026-11-20"], [1, 12, "b", HOJE]], ctx(HOJE));
