@@ -750,6 +750,8 @@ async function conferirItens(itens){
       const p=itens.find(x=>x.ref===it.ref);if(!p)continue;
       const antes=AO_VIVO[p.full];
       AO_VIVO[p.full]={p:it.p,a:it.a,r:it.r,em:Date.now()};
+      // preço ainda vencido (item sem modelo volta com o preço guardado): não é novidade
+      if(idade(it.a)>(Number(CFG.diasPrecoValido)||7))continue;
       if(it.p!==p.price||p.stale||(antes&&antes.p!==it.p))mud.push({p,antes:p.stale?null:p.price,depois:it.p});
     }
     if(mud.length){build();render();updateBar();if($("dlg").open)renderLines()}
