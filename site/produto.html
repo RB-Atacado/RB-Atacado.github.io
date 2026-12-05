@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perfume importado</title>
+<meta name="description" content="Perfume importado: preço, notas olfativas e orçamento pelo WhatsApp.">
+<meta property="og:title" content="Perfume importado">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Página de produto: mesmo visual do catálogo (preto e branco; no link de lojista, azul-marinho) */
+:root{--bg:#ffffff;--card2:#f4f4f4;--ink:#1c1c1c;--mute:#6f6f6f;--line:#e0e0e0;
+  --acc:#111111;--acc2:#333333;--onacc:#ffffff;--ok:#1f8a55;--foto:#f5f5f5;--ouro:#b8975a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+a{color:var(--acc)}
+.faixa{background:var(--acc);color:var(--onacc);text-align:center;font-size:clamp(9.5px,2.4vw,11px);font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:clamp(6px,1.4vw,8px) 12px}
+/* topo */
+header{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+.topo{max-width:1180px;margin:0 auto;padding:0 16px;height:56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.voltar{justify-self:start;display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.voltar svg{width:18px;height:18px}
+.marca{font-weight:700;font-size:clamp(14px,3.6vw,20px);letter-spacing:clamp(.16em,1vw,.3em);text-transform:uppercase;color:var(--acc);text-decoration:none;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw}
+.olho{justify-self:end;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.olho svg{width:20px;height:20px}
+main{max-width:1180px;margin:0 auto;padding:16px 16px 40px}
+.trilha{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:4px 0 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trilha a{color:var(--mute);text-decoration:none}.trilha a:hover{color:var(--ink)}
+/* produto: foto + informações */
+.prod{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.galeria{position:relative;aspect-ratio:1/1;background:var(--foto);overflow:hidden;cursor:zoom-in}
+.galeria img{width:100%;height:100%;object-fit:contain;padding:9%;mix-blend-mode:multiply;transition:transform .25s ease;display:block}
+.galeria.zoom{cursor:zoom-out}.galeria.zoom img{transform:scale(2)}
+.galeria .semFoto{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14%;text-align:center;border:1px solid var(--line)}
+.semFoto b{font-size:12px;letter-spacing:.2em;text-transform:uppercase}.semFoto span{font-size:13px;color:var(--mute);line-height:1.5}
+.selos{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:1}
+.selo{background:var(--acc);color:var(--onacc);font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:5px 8px}
+.selo.ouro{background:var(--ouro);color:#111}
+.dicaZoom{position:absolute;right:12px;bottom:12px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:rgba(255,255,255,.85);padding:4px 8px;pointer-events:none}
+.info{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pBrand{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+h1{margin:0;font-size:clamp(20px,4.6vw,30px);font-weight:600;line-height:1.2;letter-spacing:.05em;text-transform:uppercase;overflow-wrap:anywhere}
+.pTags{font-size:12px;color:var(--mute);letter-spacing:.04em}
+.preco{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.preco b{font-size:clamp(24px,5.4vw,30px);font-weight:600;letter-spacing:.02em}
+.preco b.consulta{font-size:15px;font-weight:600;color:var(--ink)}
+.preco small{font-size:11.5px;color:var(--mute)}
+.compra{display:flex;gap:10px}
+.qty{display:flex;align-items:center;border:1px solid var(--line);flex:0 0 auto}
+.qty button{width:44px;height:50px;border:0;background:#fff;color:var(--ink);font-size:18px;cursor:pointer;padding:0}
+.qty button:hover{background:var(--card2)}
+.qty span{min-width:30px;text-align:center;font-weight:600}
+.btn{border:1px solid var(--acc);border-radius:0;min-height:50px;padding:0 18px;font:inherit;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;background:var(--acc);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;text-align:center}
+.btn:hover{background:var(--acc2);border-color:var(--acc2)}
+.compra .btn{flex:1 1 auto}
+.btn.zap{background:#fff;color:var(--ok);border-color:var(--ok)}
+.btn.zap:hover{background:var(--ok);color:#fff}
+.btn.zap svg{width:20px;height:20px}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--ink)}
+.btn.ghost:hover{background:var(--card2)}
+.noOrc{font-size:12px;color:var(--ok);font-weight:500;margin-top:-4px}
+.noOrc a{color:var(--ok);font-weight:600}
+.compartilhar{align-self:flex-start;background:none;border:0;padding:4px 0;font:inherit;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:underline;text-underline-offset:4px}
+.compartilhar svg{width:16px;height:16px}
+.garantias{list-style:none;margin:4px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:10px}
+.garantias li{display:flex;align-items:center;gap:12px;font-size:12.5px;color:#3a3a3a}
+.garantias svg{width:20px;height:20px;flex:0 0 auto;color:var(--ink)}
+/* seções */
+.secao{margin-top:clamp(36px,7vw,64px)}
+.secao>h2{display:flex;align-items:center;gap:14px;margin:0 0 18px;font-size:clamp(12px,3vw,13.5px);font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.secao>h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.desc{font-size:14px;line-height:1.75;color:#3a3a3a;max-width:72ch;margin:0}
+.carregando{font-size:12px;color:var(--mute);letter-spacing:.06em}
+/* pirâmide olfativa */
+.piramide{display:grid;gap:12px}
+.nivel{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;padding:16px;border:1px solid var(--line)}
+.nivel svg{width:64px;height:48px}
+.nivel h3{margin:0 0 2px;font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.nivel p{margin:0 0 10px;font-size:11.5px;color:var(--mute)}
+.notas{display:flex;flex-wrap:wrap;gap:6px}
+.nota{font-size:12px;padding:6px 10px;background:var(--card2);letter-spacing:.02em}
+.acordes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.acordes b{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-right:4px}
+.acorde{font-size:12px;padding:6px 12px;border:1px solid var(--ink);text-transform:capitalize}
+/* desempenho e ocasião */
+.desemp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.cartao{border:1px solid var(--line);padding:18px}
+.cartao h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.cartao h3 svg{width:20px;height:20px}
+.medidor{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+.medidor i{height:6px;background:var(--line)}
+.medidor i.on{background:var(--ink)}
+.cartao .valor{font-size:13px;font-weight:600}
+.cartao .escala{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);letter-spacing:.06em;margin-top:2px}
+.ocasioes{display:flex;flex-wrap:wrap;gap:8px}
+.ocasiao{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px;padding:10px 8px;background:var(--card2);font-size:11px;font-weight:500;text-align:center}
+.ocasiao svg{width:22px;height:22px}
+.fatos{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:#3a3a3a}
+.fatos b{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.semFicha{border:1px solid var(--line);padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:13px;color:#3a3a3a}
+/* você também pode gostar */
+.linha{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(150px,42vw,210px);gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding-bottom:10px}
+.card{scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;text-align:center}
+.card a{color:inherit;text-decoration:none;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .pic{aspect-ratio:1/1;background:var(--foto);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:6px}
+.card .pic img{width:100%;height:100%;object-fit:contain;padding:10%;mix-blend-mode:multiply;transition:transform .4s}
+.card:hover .pic img{transform:scale(1.05)}
+.card .cb{font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--mute);font-weight:500}
+.card .cn{font-size:12px;font-weight:600;line-height:1.35;text-transform:uppercase;letter-spacing:.05em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.card .cp{font-size:14px;font-weight:600}
+.card .cp.consulta{font-size:11px;color:var(--mute);font-weight:500}
+.card button{border:1px solid var(--acc);background:#fff;color:var(--acc);min-height:40px;font:inherit;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.card button.on{background:var(--acc);color:var(--onacc)}
+.nota-rodape{font-size:11.5px;color:var(--mute);line-height:1.6;margin-top:36px}
+.vazio{text-align:center;padding:60px 0;color:var(--mute);font-size:14px;line-height:1.7}
+/* barra do orçamento */
+.bar{position:sticky;bottom:0;z-index:6;background:rgba(255,255,255,.97);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.barIn{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar small{display:block;color:var(--mute);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+.bar b{font-size:16px;font-weight:600}
+.bar .btn{min-height:44px}
+#aviso{position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;background:#111;color:#fff;font-size:12.5px;line-height:1.45;padding:10px 14px;z-index:8;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+@media (min-width:860px){
+  .prod{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:start}
+  .galeria{position:sticky;top:76px}
+  .info{padding-top:8px}
+  .piramide{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nivel{grid-template-columns:minmax(0,1fr);align-content:start}
+  .linha{grid-auto-columns:210px}
+}
+@media (max-width:420px){.voltar span{display:none}}
+@media (prefers-reduced-motion:reduce){.galeria img,.card .pic img{transition:none}}
+</style>
+</head>
+<body>
+<div class="faixa">Preços atualizados diariamente · Pedido finalizado pelo WhatsApp</div>
+<header><div class="topo">
+  <a class="voltar" id="voltar" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Catálogo</span></a>
+  <a class="marca" id="marca" href="./">&nbsp;</a>
+  <button class="olho" id="olho" type="button"></button>
+</div></header>
+<main id="main">
+  <div class="carregando" id="estado">Carregando…</div>
+</main>
+<div class="bar"><div class="barIn">
+  <div><small id="itens">Nenhum item</small><b id="total">R$ 0,00</b></div>
+  <a class="btn" id="verOrc" href="./?orcamento=1">Ver orçamento</a>
+</div></div>
+<div id="aviso" role="status" hidden></div>
+
+<script src="catalogo.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+let OCULTO=false;try{OCULTO=localStorage.getItem("ocultarValores")==="1"}catch(e){}
+const brlV=v=>OCULTO?"R$ •••••":brl(v);
+const HOJE=new Date().toLocaleDateString("en-CA");
+const idade=a=>a?Math.max(0,Math.round((Date.parse(HOJE)-Date.parse(a))/864e5)):999;
+const lido=d=>d===0?"preço lido hoje":"preço lido há "+d+(d===1?" dia":" dias");
+const API=()=>String(CFG.api||"").replace(/\/$/,"");
+const zapOk=()=>/^\d{10,15}$/.test(CFG.whatsapp||"")&&CFG.whatsapp!=="5500000000000";
+// mesmo orçamento do catálogo (mesmas chaves no navegador); no link de lojista, o orçamento da loja
+const PARAMS=new URLSearchParams(location.search);
+const LOJA=(PARAMS.get("loja")||"").replace(/[^a-z0-9-]/gi,"").slice(0,48),SUF=LOJA?"_"+LOJA:"";
+const NOME=(PARAMS.get("p")||"").slice(0,300);
+if(LOJA){const r=document.documentElement.style;r.setProperty("--acc","#1f3c6e");r.setProperty("--acc2","#35588f")}
+const cart={},EXTRA={};
+try{Object.assign(cart,JSON.parse(localStorage.getItem("cartN"+SUF)||"{}"))}catch(e){}
+try{Object.assign(EXTRA,JSON.parse(localStorage.getItem("extraN"+SUF)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("cartN"+SUF,JSON.stringify(cart));localStorage.setItem("extraN"+SUF,JSON.stringify(EXTRA))}catch(e){}};
+const catalogo=(q="")=>"./"+(LOJA||q?"?"+[LOJA&&"loja="+LOJA,q].filter(Boolean).join("&"):"");
+const linkProduto=n=>"produto.html?p="+encodeURIComponent(n)+(LOJA?"&loja="+LOJA:"");
+let CFG={whatsapp:"",diasPrecoValido:7,mostrarFotos:true,api:""},DB={produtos:[]},P=[],PROD=null,QTD=1;
+const AO_VIVO={};
+
+// ícones de traço fino
+const IC=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={
+  zap:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91A9.85 9.85 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23a8.2 8.2 0 0 1 8.23 8.24c0 4.54-3.7 8.23-8.23 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.06 0 1.22.88 2.39 1 2.56.13.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.29z"/></svg>',
+  share:IC('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'),
+  chat:IC('<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z"/>'),
+  selo:IC('<path d="M12 3l2.4 1.8 3 .1.9 2.8 2.4 1.8-.9 2.8.9 2.8-2.4 1.8-.9 2.8-3 .1L12 21l-2.4-1.8-3-.1-.9-2.8-2.4-1.8.9-2.8-.9-2.8 2.4-1.8.9-2.8 3-.1z"/><path d="M9 12l2 2 4-4"/>'),
+  aviao:IC('<path d="M3 13l18-8-6 16-3-7z"/><path d="M12 14l9-9"/>'),
+  relogio:IC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  ondas:IC('<path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/>'),
+  calendario:IC('<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  inverno:IC('<path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 4l3 2 3-2M9 20l3-2 3 2"/>'),
+  verao:IC('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  primavera:IC('<circle cx="12" cy="9" r="2.2"/><path d="M12 6.8c-1-3 2-3 1-.2M14 8c3-1 3 2 .2 1.6M13.2 11c1.8 2.6-1.2 3.4-1.2.4M10.8 11c-1.8 2.6 1.2 3.4 1.2.4M10 8c-3-1-3 2-.2 1.6M12 13v8M12 17c-2-1-4-1-5 0 1 1 3 1 5 0z"/>'),
+  outono:IC('<path d="M5 19C5 10 10 5 20 4c-1 10-6 15-15 15z"/><path d="M5 19l9-9"/>'),
+  noite:IC('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+  dia:IC('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>'),
+  ocasiao:IC('<path d="M8 21h8M12 15v6M7 3h10l-1 7a4 4 0 0 1-8 0z"/>'),
+};
+const NIVEIS=[["topo","Notas de topo","As primeiras impressões, logo ao borrifar",0],["coracao","Notas de coração","A alma do perfume, depois de alguns minutos",1],["fundo","Notas de fundo","O que fica na pele por horas",2]];
+// pirâmide com o andar do nível destacado
+const piramide=k=>{const f=["M32 4 L42 18 L22 18 Z","M21 20 L43 20 L52 33 L12 33 Z","M11 35 L53 35 L62 46 L2 46 Z"];
+  return `<svg viewBox="0 0 64 48" aria-hidden="true">${f.map((d,i)=>`<path d="${d}" fill="${i===k?"currentColor":"none"}" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>`).join("")}</svg>`};
+// duração e rastro em 4 níveis (o texto vem da ficha; sem correspondência, só o texto)
+function nivelDuracao(s){s=String(s||"").toLowerCase();return /muito|extrem|etern/.test(s)?4:/longa|alta/.test(s)?3:/moder|m[ée]dia/.test(s)?2:/curta|fraca|baixa|r[aá]pida/.test(s)?1:0}
+function nivelRastro(s){s=String(s||"").toLowerCase();return /enorme|muito forte|intens|marcante/.test(s)?4:/forte/.test(s)?3:/moder|m[ée]di/.test(s)?2:/suave|fraco|leve|[ií]ntimo|discreto/.test(s)?1:0}
+function iconeOcasiao(s){s=String(s||"").toLowerCase();return /inverno/.test(s)?I.inverno:/ver[aã]o/.test(s)?I.verao:/primavera/.test(s)?I.primavera:/outono/.test(s)?I.outono:/noite/.test(s)?I.noite:/dia/.test(s)?I.dia:I.ocasiao}
+
+function desenharOlho(){
+  const ab='<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',fe='<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  const b=$("olho"),t=OCULTO?"Mostrar valores":"Ocultar valores";
+  b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${OCULTO?fe:ab}</svg>`;b.title=t;b.setAttribute("aria-label",t);
+}
+// produtos com preço: o conferido ao vivo (por qualquer cliente) vale sobre o da coleta do mesmo dia ou anterior
+function build(){
+  const validade=Number(CFG.diasPrecoValido)||7;
+  P=DB.produtos.map(d=>{
+    const v0=AO_VIVO[d.n],vivo=v0&&Date.now()-v0.em<2*864e5&&String(v0.a||"")>=String(d.a||"")?v0:null;
+    const dias=idade(vivo?vivo.a:d.a);
+    return {...dadosProduto(d.n),full:d.n,img:d.i,price:vivo?vivo.p:d.p,ref:vivo?vivo.r:d.r,dias,stale:dias>validade,h:d.h||0,novo:!!d.e&&idade(d.e)<=7};
+  });
+  PROD=P.find(p=>p.full===NOME)||null;
+}
+const byName=n=>P.find(p=>p.full===n);
+function totais(){let n=0,t=0;for(const k in cart){const p=byName(k);if(!p)continue;n+=cart[k];if(!p.stale)t+=cart[k]*p.price}return{n,t}}
+function atualizarBarra(){const{n,t}=totais();$("itens").textContent=n?n+(n>1?" itens no orçamento":" item no orçamento"):"Nenhum item";$("total").textContent=brlV(t)}
+
+function paginaProduto(){
+  const p=PROD,foto=CFG.mostrarFotos!==false&&p.img;
+  const selos=[p.h&&p.h<=80?'<span class="selo">Em alta</span>':"",p.novo?'<span class="selo ouro">Novidade</span>':"",p.tipo==="Kits"?'<span class="selo ouro">Presente</span>':""].join("");
+  const tags=[p.gender,p.conc,p.ml&&p.tipo!=="Kits"?p.ml+" ml":"",p.tipo!=="Perfumes"&&p.tipo!=="Kits"?p.tipo:""].filter(Boolean).join(" · ");
+  $("main").innerHTML=`
+  <nav class="trilha" aria-label="Você está em"><a href="${esc(catalogo())}">Catálogo</a> / <a href="${esc(catalogo(p.tipo==="Kits"?"cat=kits":"cat="+(p.gender==="Masculino"?"masculino":p.gender==="Feminino"?"feminino":"unissex")))}">${esc(p.tipo==="Kits"?"Kits":p.gender)}</a> / ${esc(p.brand)}</nav>
+  <section class="prod">
+    <div class="galeria" id="galeria" ${foto?'role="button" tabindex="0" aria-label="Ampliar a foto"':""}>
+      ${selos?`<div class="selos">${selos}</div>`:""}
+      ${foto?`<img id="fotoP" referrerpolicy="no-referrer" src="${esc(fotoGrande(p.img))}" alt="${esc(p.full)}"><span class="dicaZoom">${matchMedia("(hover:hover)").matches?"Clique":"Toque"} para ampliar</span>`:""}
+      <div class="semFoto" id="semFoto" ${foto?"hidden":""}><b>${esc(p.brand)}</b><span>${esc(p.name)}</span></div>
+    </div>
+    <div class="info">
+      <div class="pBrand">${esc(p.brand)}</div>
+      <h1>${esc(p.name)}</h1>
+      <div class="pTags">${esc(tags)}</div>
+      <div class="preco" id="preco"></div>
+      <div class="compra">
+        <div class="qty" aria-label="Quantidade"><button type="button" id="menos" aria-label="Diminuir">−</button><span id="qtd">1</span><button type="button" id="mais" aria-label="Aumentar">+</button></div>
+        <button class="btn" type="button" id="adicionar">Adicionar ao orçamento</button>
+      </div>
+      <div class="noOrc" id="noOrc" hidden></div>
+      <a class="btn zap" id="pedir" target="_blank" rel="noopener">${I.zap}Pedir este pelo WhatsApp</a>
+      <button class="compartilhar" type="button" id="compartilhar">${I.share}<span>Compartilhar</span></button>
+      <ul class="garantias">
+        <li>${I.chat}Pedido finalizado pelo WhatsApp, com atendimento direto</li>
+        <li>${I.selo}Preço e disponibilidade confirmados antes da compra</li>
+        <li>${I.aviao}Perfume importado original</li>
+      </ul>
+    </div>
+  </section>
+  <section class="secao" id="secDesc" hidden><h2>Sobre o perfume</h2><p class="desc" id="desc"></p></section>
+  <section class="secao" id="secNotas" hidden><h2>Pirâmide olfativa</h2><div class="piramide" id="piramide"></div><div class="acordes" id="acordes" hidden></div></section>
+  <section class="secao" id="secDesemp" hidden><h2>Desempenho e ocasião</h2><div class="desemp" id="desemp"></div></section>
+  <section class="secao" id="secFicha"><div class="carregando" id="fichaEstado">Carregando a ficha olfativa…</div></section>
+  <section class="secao" id="secRel" hidden><h2>Você também pode gostar</h2><div class="linha" id="relacionados"></div></section>
+  <p class="nota-rodape">Valores de referência em reais, sujeitos a variação de câmbio e disponibilidade. O preço final e o prazo são confirmados por WhatsApp antes da compra.</p>`;
+  document.title=`${p.brand} ${p.name}${p.ml&&p.tipo!=="Kits"?" "+p.ml+" ml":""} — ${CFG.marca||"Perfumes importados"}`;
+  const md=document.querySelector('meta[name="description"]');if(md)md.content=`${p.brand} ${p.name}: preço, notas olfativas e orçamento pelo WhatsApp.`;
+  const im=$("fotoP");
+  if(im)im.onerror=()=>{if(im.dataset.t!=="1"&&p.img&&im.src!==p.img){im.dataset.t="1";im.src=p.img;return}$("galeria").removeAttribute("role");im.remove();$("semFoto").hidden=false;const z=document.querySelector(".dicaZoom");if(z)z.remove()};
+  ligarZoom();
+  $("menos").onclick=()=>{QTD=Math.max(1,QTD-1);$("qtd").textContent=QTD;atualizarPedir()};
+  $("mais").onclick=()=>{QTD=Math.min(99,QTD+1);$("qtd").textContent=QTD;atualizarPedir()};
+  $("adicionar").onclick=adicionar;
+  $("pedir").onclick=e=>{if(!zapOk()){e.preventDefault();alert("WhatsApp do vendedor ainda não configurado.")}};
+  $("compartilhar").onclick=compartilhar;
+  desenharPreco();relacionados();carregarFicha();
+}
+function desenharPreco(){
+  const p=PROD;
+  $("preco").innerHTML=p.stale?'<b class="consulta">Preço sob consulta</b><small>Peça pelo WhatsApp que consultamos para você</small>':`<b>${brlV(p.price)}</b><small>${esc(lido(p.dias))}</small>`;
+  const q=cart[p.full]||0;
+  $("noOrc").hidden=!q;
+  $("noOrc").innerHTML=q?`✓ ${q} ${q>1?"unidades":"unidade"} no seu orçamento · <a href="${esc(catalogo("orcamento=1"))}">ver orçamento</a>`:"";
+  atualizarPedir();
+}
+// mensagem só com este perfume (o orçamento completo sai pelo catálogo)
+function atualizarPedir(){
+  const p=PROD,a=$("pedir");if(!a)return;
+  const valor=p.stale?"preço a consultar":`${QTD}x ${brl(p.price)}${QTD>1?" = "+brl(QTD*p.price):""}`;
+  const m=`Olá! Tenho interesse neste perfume:\n\n${p.brand} ${p.name}${p.ml&&p.tipo!=="Kits"?" "+p.ml+"ml":""} (${p.gender}) — ${valor} | Ref: ${String(p.ref||"").split(",").join(", ")} | ${lido(p.dias)}\n\nValores estimados, sujeitos a confirmação.`;
+  a.href=zapOk()?"https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent(m):"#";
+}
+function ligarZoom(){
+  const g=$("galeria"),im=$("fotoP");if(!g||!im)return;
+  const alternar=()=>{if(!$("fotoP"))return;g.classList.toggle("zoom");if(!g.classList.contains("zoom"))im.style.transformOrigin=""};
+  g.addEventListener("click",e=>{const r=g.getBoundingClientRect();im.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;alternar()});
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();alternar()}});
+  g.addEventListener("mousemove",e=>{if(!g.classList.contains("zoom"))return;const r=g.getBoundingClientRect();im.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`});
+  g.addEventListener("mouseleave",()=>{g.classList.remove("zoom");im.style.transformOrigin=""});
+}
+function aviso(html){const a=$("aviso");a.innerHTML=html;a.hidden=false;clearTimeout(a._t);a._t=setTimeout(()=>a.hidden=true,5000)}
+function adicionar(){
+  const p=PROD,novo=!cart[p.full];
+  cart[p.full]=(cart[p.full]||0)+QTD;save();
+  aviso(`${esc(p.brand+" "+p.name)} adicionado ao orçamento.`);
+  QTD=1;$("qtd").textContent=1;desenharPreco();atualizarBarra();desenharRelacionados();
+  if(novo)conferirNaHora([p]);
+}
+// confere na hora o preço do item adicionado (o servidor guarda e passa a valer para todos)
+async function conferirNaHora(itens){
+  itens=itens.filter(p=>p&&p.ref&&!(AO_VIVO[p.full]&&Date.now()-AO_VIVO[p.full].em<30*60e3));
+  if(!CFG.api||!itens.length)return;
+  const limite=new AbortController(),t=setTimeout(()=>limite.abort(),10000);
+  try{
+    const r=await fetch(API()+"/conferir?"+itens.map(p=>"r="+encodeURIComponent(p.ref)).join("&")+(LOJA?"&loja="+LOJA:""),{signal:limite.signal});
+    if(!r.ok)return;
+    const mud=[];
+    for(const it of (await r.json()).itens||[]){
+      const p=itens.find(x=>x.ref===it.ref);if(!p)continue;
+      AO_VIVO[p.full]={p:it.p,a:it.a,r:it.r,em:Date.now()};
+      if(it.p!==p.price||p.stale)mud.push(`${p.brand} ${p.name}: ${p.stale?"preço conferido agora":"preço atualizado de "+brlV(p.price)+" para"} ${brlV(it.p)}`);
+    }
+    if(mud.length){build();desenharPreco();atualizarBarra();desenharRelacionados();aviso(mud.map(esc).join("<br>"))}
+  }catch(e){}finally{clearTimeout(t)}
+}
+async function compartilhar(){
+  const p=PROD,url=location.href,titulo=`${p.brand} ${p.name}`;
+  try{if(navigator.share){await navigator.share({title:titulo,text:titulo+" — "+(CFG.marca||"perfumes importados"),url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(url);aviso("Link copiado. Cole no WhatsApp para enviar.")}catch(e){prompt("Copie o link:",url)}
+}
+
+// ficha olfativa: descrição, pirâmide, desempenho e ocasião
+async function carregarFicha(){
+  const p=PROD;let f=null;
+  if(CFG.api){
+    try{
+      const r=await fetch(API()+"/ficha?r="+encodeURIComponent(p.ref||"")+"&n="+encodeURIComponent(p.full));
+      const j=await r.json();if(r.ok)f=j.ficha||null;
+    }catch(e){}
+  }
+  const temNotas=f&&(f.topo?.length||f.coracao?.length||f.fundo?.length);
+  if(f&&f.descricao){$("desc").textContent=f.descricao;$("secDesc").hidden=false}
+  if(temNotas){
+    $("piramide").innerHTML=NIVEIS.filter(([k])=>f[k]&&f[k].length).map(([k,t,d,i])=>`<div class="nivel">${piramide(i)}<div><h3>${t}</h3><p>${d}</p><div class="notas">${f[k].map(n=>`<span class="nota">${esc(n)}</span>`).join("")}</div></div></div>`).join("");
+    $("secNotas").hidden=false;
+  }
+  if(f&&f.acordes&&f.acordes.length){$("acordes").innerHTML=`<b>Acordes</b>${f.acordes.map(a=>`<span class="acorde">${esc(a)}</span>`).join("")}`;$("acordes").hidden=false;$("secNotas").hidden=false}
+  const cartoes=[];
+  const medidor=(titulo,icone,valor,nivel,ini,fim)=>`<div class="cartao"><h3>${icone}${titulo}</h3>${nivel?`<div class="medidor" role="img" aria-label="${esc(titulo+": "+valor)}">${[1,2,3,4].map(i=>`<i class="${i<=nivel?"on":""}"></i>`).join("")}</div><div class="escala"><span>${ini}</span><span>${fim}</span></div>`:""}<div class="valor">${esc(valor)}</div></div>`;
+  if(f&&f.duracao)cartoes.push(medidor("Duração",I.relogio,f.duracao,nivelDuracao(f.duracao),"Curta","Muito longa"));
+  if(f&&f.rastro)cartoes.push(medidor("Rastro",I.ondas,f.rastro,nivelRastro(f.rastro),"Suave","Marcante"));
+  if(f&&f.usar&&f.usar.length)cartoes.push(`<div class="cartao"><h3>${I.calendario}Quando usar</h3><div class="ocasioes">${f.usar.map(u=>`<span class="ocasiao">${iconeOcasiao(u)}${esc(u)}</span>`).join("")}</div></div>`);
+  const fatos=[f&&f.publico&&["Público",f.publico],f&&f.lancamento&&["Lançamento",f.lancamento],f&&f.concentracao&&["Concentração",f.concentracao]].filter(Boolean);
+  if(fatos.length)cartoes.push(`<div class="cartao"><h3>${I.selo}Ficha</h3><div class="fatos">${fatos.map(([r,v])=>`<div><b>${r}</b>${esc(v)}</div>`).join("")}</div></div>`);
+  if(cartoes.length){$("desemp").innerHTML=cartoes.join("");$("secDesemp").hidden=false}
+  // sem ficha (kits e itens sem modelo): convite para perguntar
+  const sec=$("secFicha");
+  if(f&&(f.descricao||temNotas||cartoes.length)){sec.remove();return}
+  if(!zapOk()){sec.remove();return}
+  const m=`Olá! Pode me contar mais sobre o ${p.brand} ${p.name}${p.ml&&p.tipo!=="Kits"?" "+p.ml+"ml":""}?`;
+  sec.innerHTML=`<div class="semFicha"><span>Quer saber mais sobre ${p.tipo==="Kits"?"este kit":"este perfume"}? Tire suas dúvidas com a gente.</span><a class="btn zap" target="_blank" rel="noopener" href="https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(m)}">${I.zap}Perguntar pelo WhatsApp</a></div>`;
+}
+
+// você também pode gostar: mesma marca, mesmo gênero e tipo, preço parecido; sem repetir o mesmo perfume em outro tamanho
+const peca=p=>(p.brand+" "+p.name).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\b\d+(?:[.,]\d+)?\s*ml\b/g," ").replace(/[^a-z0-9]+/g," ").trim();
+let REL=[];
+function relacionados(){
+  const p=PROD,usados=new Set([peca(p)]);
+  const nota=x=>(x.brand===p.brand?3:0)+(x.gender===p.gender?2:x.gender==="Unissex"||p.gender==="Unissex"?1:0)+(x.tipo===p.tipo?2:0)
+    +(!p.stale&&Math.abs(x.price-p.price)<=p.price*.35?1.5:0)+(x.h?Math.max(0,1-x.h/200):0);
+  const cand=P.filter(x=>x!==p&&x.img&&!x.stale&&(p.gender==="Unissex"||x.gender===p.gender||x.gender==="Unissex")).map(x=>[nota(x),x]).sort((a,b)=>b[0]-a[0]);
+  REL=[];
+  for(const [,x] of cand){const k=peca(x);if(usados.has(k))continue;usados.add(k);REL.push(x);if(REL.length>=10)break}
+  desenharRelacionados();
+}
+function desenharRelacionados(){
+  const box=$("relacionados");if(!box)return;
+  if(REL.length<3){$("secRel").hidden=true;return}
+  const x0=box.scrollLeft;
+  box.innerHTML=REL.map(r=>{const x=byName(r.full)||r,q=cart[x.full]||0,k=esc(x.full);
+    return `<div class="card"><a href="${esc(linkProduto(x.full))}"><div class="pic"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(fotoGrande(x.img))}" alt="${k}" onerror="if(this.dataset.t!=='1'){this.dataset.t='1';this.src='${esc(x.img).replace(/'/g,"&#39;")}'}else this.closest('.card').remove()"></div><div class="cb">${esc(x.brand)}</div><div class="cn">${esc(x.name)}</div><div class="cp${x.stale?" consulta":""}">${x.stale?"Sob consulta":brlV(x.price)}</div></a><button type="button" class="${q?"on":""}" data-n="${k}">${q?"✓ No orçamento ("+q+")":"Adicionar"}</button></div>`}).join("");
+  box.scrollLeft=x0;$("secRel").hidden=false;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".card button[data-n]");if(!b)return;
+  const n=b.dataset.n,novo=!cart[n];cart[n]=(cart[n]||0)+1;save();atualizarBarra();desenharRelacionados();
+  if(novo)conferirNaHora([byName(n)]);
+});
+
+// preços conferidos ao vivo por qualquer cliente (o servidor guarda)
+async function carregarAoVivo(){
+  if(!CFG.api)return;
+  const limite=new AbortController(),t=setTimeout(()=>limite.abort(),3000);
+  try{
+    const r=await fetch(API()+"/ao-vivo"+(LOJA?"?loja="+LOJA:""),{signal:limite.signal});
+    if(r.ok)for(const it of (await r.json()).itens||[])if(!AO_VIVO[it.n]||AO_VIVO[it.n].em<it.em)AO_VIVO[it.n]={p:it.p,a:it.a,r:it.r,em:it.em};
+  }catch(e){}finally{clearTimeout(t)}
+}
+desenharOlho();
+$("olho").onclick=()=>{OCULTO=!OCULTO;try{localStorage.setItem("ocultarValores",OCULTO?"1":"0")}catch(e){}desenharOlho();if(PROD){desenharPreco();desenharRelacionados()}atualizarBarra()};
+$("voltar").href=$("marca").href=catalogo();
+$("verOrc").href=catalogo("orcamento=1");
+// "Catálogo": volta para a mesma tela do catálogo (busca e posição) quando veio de lá
+$("voltar").addEventListener("click",e=>{try{if(document.referrer&&(x=>x.origin===location.origin&&!/produto\.html$/.test(x.pathname))(new URL(document.referrer))&&history.length>1){e.preventDefault();history.back()}}catch(x){}});
+(async()=>{
+  try{
+    const c=await fetch("config.json?t="+Math.floor(Date.now()/60000)).then(r=>r.json()).catch(()=>({}));
+    CFG={...CFG,...c};
+    const vivo=carregarAoVivo();
+    if(LOJA){
+      const r=await fetch(API()+"/catalogo?loja="+LOJA);
+      if(!r.ok){$("main").innerHTML='<div class="vazio">Este link de loja não existe ou foi desativado.</div>';return}
+      const d=await r.json();DB={atualizadoEm:d.atualizadoEm,produtos:d.produtos};
+      CFG.whatsapp=d.loja.whatsapp;CFG.marca=d.loja.nome;
+    }else DB=await fetch("data.json?t="+Math.floor(Date.now()/60000)).then(r=>r.json());
+    await vivo;
+    const ja=new Set(DB.produtos.map(p=>p.n));
+    for(const n in EXTRA)if(!ja.has(n))DB.produtos.push(EXTRA[n]);
+    $("marca").textContent=CFG.marca||"Perfumes importados";
+    build();atualizarBarra();
+    if(!PROD){
+      document.title="Produto não encontrado — "+(CFG.marca||"Perfumes importados");
+      $("main").innerHTML=`<div class="vazio">Não encontramos este produto no catálogo agora.<br>Ele pode ter saído de linha ou mudado de nome.<br><br><a class="btn" href="${esc(catalogo())}">Ver o catálogo</a></div>`;
+      return;
+    }
+    paginaProduto();
+  }catch(e){$("main").innerHTML='<div class="vazio">Não foi possível carregar o produto. Tente novamente em instantes.</div>'}
+})();
+</script>
+</body>
+</html>
