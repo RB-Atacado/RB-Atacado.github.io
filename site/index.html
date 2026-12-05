@@ -395,8 +395,8 @@ function build(){
     const name=limparNome(d.n,brand0,tipo==="Kits");
     const conc=(d.n.match(/Eau de Parfum|Eau de Toilette|Extrait de Parfum/i)||[""])[0];
     const ml=(d.n.match(/(\d+)\s*ML/i)||[,""])[1];
-    // preço conferido ao vivo há menos de 30 min vale sobre o da última coleta
-    const vivo=AO_VIVO[d.n]&&Date.now()-AO_VIVO[d.n].em<30*60e3?AO_VIVO[d.n]:null;
+    // preço conferido ao vivo (por qualquer cliente, nos últimos 2 dias) vale sobre o da coleta do mesmo dia ou anterior
+    const v0=AO_VIVO[d.n],vivo=v0&&Date.now()-v0.em<2*864e5&&String(v0.a||"")>=String(d.a||"")?v0:null;
     const dias=idade(vivo?vivo.a:d.a);
     return {id:i,brand,gender,name,conc,ml,full:d.n,img:d.i,price:vivo?vivo.p:d.p,ref:vivo?vivo.r:d.r,dias,stale:dias>validade,tipo,h:d.h||0,novo:!!d.e&&idade(d.e)<=7};
   });
@@ -717,6 +717,7 @@ $("foto").addEventListener("click",e=>{if(e.target.id==="foto")$("foto").close()
     }else{
       DB=await fetch("data.json"+bust).then(r=>r.json());
     }
+    await carregarAoVivo(3000);
     const ja=new Set(DB.produtos.map(p=>p.n));
     for(const n in EXTRA){if(ja.has(n))delete EXTRA[n];else DB.produtos.push(EXTRA[n])}
     $("marca").textContent=CFG.marca||"Perfumes importados";
@@ -767,7 +768,11 @@ async function atualizarPrecos(){
       const d=await r.json();novo={atualizadoEm:d.atualizadoEm,produtos:d.produtos};
     }else novo=await fetch("data.json?t="+Date.now(),{signal:limite.signal}).then(r=>{if(!r.ok)throw 0;return r.json()});
     ULTIMA_CARGA=Date.now();
-    if(novo.atualizadoEm===DB.atualizadoEm)return false;
+    const vivoMudou=await carregarAoVivo(5000);
+    if(novo.atualizadoEm===DB.atualizadoEm){
+      if(vivoMudou){build();render();updateBar();if($("dlg").open)renderLines()}
+      return vivoMudou;
+    }
     const ja=new Set(novo.produtos.map(p=>p.n));
     for(const n in EXTRA){if(ja.has(n))delete EXTRA[n];else novo.produtos.push(EXTRA[n])}
     DB=novo;save();build();render();updateBar();if($("dlg").open)renderLines();
@@ -790,6 +795,23 @@ function mostrarAviso(L,pedirConfirmacao){
 }
 // preço na hora: o servidor consulta ao vivo os itens (resposta guardada 30 min lá e aqui)
 const AO_VIVO={};
+// preços conferidos ao vivo por qualquer cliente: o servidor guarda e todos passam a ver (true se algo mudou)
+async function carregarAoVivo(ms){
+  if(!CFG.api)return false;
+  const limite=new AbortController(),t=setTimeout(()=>limite.abort(),ms);
+  try{
+    const r=await fetch(CFG.api.replace(/\/$/,"")+"/ao-vivo"+(LOJA?"?loja="+LOJA:""),{signal:limite.signal});
+    if(!r.ok)return false;
+    let mudou=false;
+    for(const it of (await r.json()).itens||[]){
+      const v=AO_VIVO[it.n];
+      if(v&&v.em>=it.em)continue;
+      if(!v||v.p!==it.p||v.a!==it.a)mudou=true;
+      AO_VIVO[it.n]={p:it.p,a:it.a,r:it.r,em:it.em};
+    }
+    return mudou;
+  }catch(e){return false}finally{clearTimeout(t)}
+}
 // devolve a lista do que mudou ([{p, antes, depois}]) ou null se não conseguiu conferir
 async function conferirItens(itens){
   if(!CFG.api||!itens.length)return null;

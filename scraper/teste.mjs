@@ -249,6 +249,25 @@ try {
   assert.equal(cfL.p, Math.ceil(cfX.p * 1.3 - 1e-9), "no link de lojista, com a margem dele");
   assert.ok(!/US$|usd|Loja Alfa|margem/i.test(JSON.stringify(cf)), "só campos públicos");
   passo("preço na hora no orçamento (ao vivo, guardado 30 min, sem modelo usa o guardado, margem do lojista)");
+  // o preço conferido ao vivo vale para TODOS: rota /ao-vivo, busca e próxima publicação
+  const aoVivoL = (await (await fetch(`${URL_API}/ao-vivo`)).json()).itens;
+  const aoVivoX = aoVivoL.find((x) => x.n === produtoX().n);
+  assert.ok(aoVivoX && aoVivoX.p === cfX.p && aoVivoX.a === HOJE && aoVivoX.r === cfX.r, "outro cliente recebe o preço conferido: " + JSON.stringify(aoVivoL));
+  assert.ok(!aoVivoL.some((x) => x.n.startsWith("Kit Perfume Asad")), "item sem conferência ao vivo não entra");
+  assert.ok(!/US$|usd|Loja Alfa|margem|"o":/i.test(JSON.stringify(aoVivoL)), "/ao-vivo só com campos públicos");
+  const avL = (await (await fetch(`${URL_API}/ao-vivo?loja=${lk.codigo}`)).json()).itens.find((x) => x.n === produtoX().n);
+  assert.equal(avL.p, Math.ceil(cfX.p * 1.3 - 1e-9), "/ao-vivo no link de lojista com a margem dele");
+  assert.equal((await fetch(`${URL_API}/ao-vivo?loja=naoexiste`)).status, 404);
+  r = await rodar("publicar.mjs", [], { SAIDA: arq("data-aovivo.json"), PUBLICAR_FORCADO: "1" });
+  assert.equal(r.status, 0, r.out);
+  const pubX = ler("data-aovivo.json").produtos.find((x) => x.n === produtoX().n);
+  assert.equal(pubX.p, cfX.p, "a publicação do site usa o preço conferido ao vivo");
+  // coleta de um dia depois do conferido vale sobre ele
+  const vv = ler("ao-vivo.json"); for (const k in vv) vv[k].dia = "2026-11-01"; grava("ao-vivo.json", vv);
+  r = await rodar("publicar.mjs", [], { SAIDA: arq("data-aovivo.json"), PUBLICAR_FORCADO: "1" });
+  assert.notEqual(ler("data-aovivo.json").produtos.find((x) => x.n === produtoX().n).p, cfX.p, "coleta mais nova vale sobre o conferido antigo");
+  rmSync(arq("ao-vivo.json")); rmSync(arq("data-aovivo.json"));
+  passo("preço conferido ao vivo vale para todos (rota /ao-vivo, margem do lojista, publicação)");
   api.close();
   assert.equal(resp.produtos.length, 6, JSON.stringify(resp));
   assert.ok(resp.produtos.some((p) => p.n === "Lattafa Asad Hair Mist 50ML" && p.r === "0-783"), "hair mist entra");

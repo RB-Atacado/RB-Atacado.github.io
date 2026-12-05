@@ -382,6 +382,26 @@ export function ordenarOfertas(prod, { varredura = {}, lojas = [], dia = hoje() 
   const outras = todas.filter((x) => !boa(x)).sort((a, b) => recente(a, b) || a[0] - b[0]);
   return [...boas, ...outras];
 }
+// ---------- preço conferido ao vivo ----------
+// O serviço de busca grava aqui as ofertas lidas na hora (quando alguém põe o item no orçamento):
+// { chave: { em, dia, n, o } }. A publicação e a rota /ao-vivo usam essas ofertas para TODOS os clientes.
+export const arquivoAoVivo = () => process.env.AO_VIVO || caminho("ao-vivo.json");
+export const chaveProduto = (p) => (p.id ? "m" + p.id : "n:" + normalizar(p.n));
+// ofertas lidas ao vivo valem sobre as da coleta quando são do mesmo dia ou mais novas
+export function comAoVivo(prod, vivo) {
+  const v = vivo && vivo[chaveProduto(prod)];
+  if (!v || !Array.isArray(v.o) || !v.o.length) return prod;
+  const ultima = (prod.o || []).reduce((m, x) => (x && String(x[3] || "") > m ? String(x[3]) : m), "");
+  return String(v.dia || "") >= ultima ? { ...prod, o: v.o } : prod;
+}
+// guarda as ofertas lidas agora; descarta as com mais de DIAS_RECENTE dias
+export function gravarAoVivo(prod, o, agora = Date.now()) {
+  const arq = arquivoAoVivo(), dia = hoje();
+  const vivo = lerJson(arq, {});
+  for (const k in vivo) if (dias(vivo[k].dia, dia) > DIAS_RECENTE) delete vivo[k];
+  vivo[chaveProduto(prod)] = { em: agora, dia, n: prod.n, o };
+  gravarJson(arq, vivo);
+}
 // produto bruto -> { n, i, p, r, a } (sem loja, sem dólar, sem margem)
 export function produtoPublico(prod, cotacao, { margem, acrescimo }, ctx) {
   const o = ordenarOfertas(prod, ctx);

@@ -7,7 +7,7 @@
 import { join } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { AQUI, caminho, lerJson, gravarJson, parametrosPreco, produtoPublico, normalizar, dias, hoje, lerLojas, DIAS_RECENTE } from "./comum.mjs";
+import { AQUI, caminho, lerJson, gravarJson, parametrosPreco, produtoPublico, normalizar, dias, hoje, lerLojas, DIAS_RECENTE, arquivoAoVivo, comAoVivo } from "./comum.mjs";
 const lerLojasOuVazio = () => { try { return lerLojas(); } catch { return []; } };
 import { verificarDados } from "./privacidade.mjs";
 import { alertar } from "./alerta.mjs";
@@ -71,8 +71,10 @@ export async function publicar({ saida = process.env.SAIDA || join(AQUI, "..", "
   const porNome = new Map(alta.map((x, i) => [x.n, i + 1]));
   // última varredura de cada loja: anúncio não visto nela saiu do ar e passa a vez para a próxima loja da ordem
   const ctx = { varredura: lerJson(caminho("estado.json"), {}).varredura || {}, lojas: lerLojasOuVazio(), dia: hoje() };
+  // preço conferido ao vivo (item posto no orçamento) vale sobre o da coleta do mesmo dia ou anterior
+  const vivo = lerJson(arquivoAoVivo(), {});
   const produtos = bruto.produtos.map((p) => {
-    const pub = produtoPublico(p, cotacao, preco, ctx);
+    const pub = produtoPublico(comAoVivo(p, vivo), cotacao, preco, ctx);
     if (!pub) return null;
     const h = porId.get(String(p.id)) || porNome.get(normalizar(p.n));
     if (h) pub.h = h;
