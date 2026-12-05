@@ -12,7 +12,9 @@ import {
   caminho, lerJson, gravarJson, lerLojas, hoje, dias, criarCliente, Bloqueio, LimitePedidos,
   lerBusca, lerModelos, lerOfertas, lerCotacao, ofertasDasLojas, normalizar, ehPerfume,
   ofertaPerfume, ehSplash, ehCreme, modeloEhSplash, nomeSplash, termoBusca, arrumarSoltos, fotoValida,
+  ordenarOfertas, DIAS_RECENTE,
 } from "./comum.mjs";
+const RENOVAR_MAX = Number(process.env.RENOVAR_MAX ?? 300); // teto de pedidos por noite para renovar preços antigos
 import { alertar } from "./alerta.mjs";
 
 const TERMOS_PADRAO = ["perfume masculino", "perfume feminino", "perfume unissex", "body splash", "body mist", "creme corporal", "locao corporal", "hair mist"];
@@ -122,6 +124,15 @@ export async function coletar({ cliente = criarCliente(), log = console.log } = 
       log(`  em alta hoje: ${lista.length} perfumes (${entraram} entraram no catálogo agora)`);
     }
 
+    // renovação: itens cujo preço de referência tem mais de DIAS_RECENTE dias vêm primeiro (os mais antigos antes),
+    // até RENOVAR_MAX pedidos. Item com modelo: abre a página do modelo (1 pedido) e atualiza todas as lojas,
+    // inclusive anúncio republicado com outro código; oferta que não está mais na página é marcada como sumida.
+    // Item sem modelo (kit etc.): procura o nome na loja da oferta (1 pedido por oferta antiga).
+    if (!soLojas && !soAmpliacao && RENOVAR_MAX > 0) {
+      const r = await renovarAntigos({ bruto, estado, lojas, nomes, dia, cliente, indice, dono, registrar, tirarDaFila });
+      log(`  renovação (preço com mais de ${DIAS_RECENTE} dias): ${r.fila} itens na fila, ${r.conferidos} conferidos, ${r.atualizadas} ofertas atualizadas, ${r.sumidas} saíram do ar, ${r.novas} anúncios novos, ${r.pedidos} pedidos`);
+    }
+
     for (const loja of varrer) {
       const vistos = new Set();
       let atualizadas = 0, desconhecidas = 0, fotosNovas = 0, fotosTrocadas = 0;
@@ -136,7 +147,7 @@ export async function coletar({ cliente = criarCliente(), log = console.log } = 
             vistos.add(k);
             const o = indice.get(k);
             if (o) {
-              o[1] = it.usd; o[3] = dia; atualizadas++;
+              o[1] = it.usd; o[3] = dia; o.length = 4; atualizadas++; // length 4: tira a marca de "sumiu", se havia
               // produto ainda sem foto (ex.: entrou antes de a foto do cartão ser guardada): usa a foto do cartão da loja
               // ou a foto guardada é de anúncio e o anúncio da loja de referência mostra outra: a loja trocou a foto
               // e a fonte apaga o endereço antigo (dá 404), então fica sempre a atual
@@ -296,6 +307,48 @@ export async function coletar({ cliente = criarCliente(), log = console.log } = 
   gravarJson(caminho("estado.json"), estado);
   if (processando) rmSync(processando);
   return { ok: true, resumo };
+}
+
+export async function renovarAntigos({ bruto, estado, lojas, nomes, dia, cliente, indice, dono, registrar, tirarDaFila, max = RENOVAR_MAX }) {
+  const ctx = { varredura: estado.varredura || {}, lojas, dia };
+  const antigos = bruto.produtos
+    .map((p) => ({ p, ref: ordenarOfertas(p, ctx)[0] }))
+    .filter((x) => x.ref && dias(x.ref[3], dia) > DIAS_RECENTE)
+    .sort((a, b) => String(a.ref[3]).localeCompare(String(b.ref[3])));
+  const r = { fila: antigos.length, conferidos: 0, atualizadas: 0, sumidas: 0, novas: 0, pedidos: 0, detalhe: [] };
+  for (const { p } of antigos) {
+    if (r.pedidos >= max) break;
+    const antes = p.o.map((x) => x.slice());
+    if (p.id && !String(p.id).startsWith("o")) {
+      const lidas = lerOfertas((await cliente.get(`/perfume_${p.id}/`)).html);
+      r.pedidos++;
+      if (!lidas.length) { r.detalhe.push({ n: p.n, res: "página do modelo sem ofertas (não mexi)" }); continue; }
+      const o = ofertasDasLojas(lidas, nomes, dia);
+      const naPagina = new Set(o.map((x) => `${x[0]}:${x[2]}`));
+      for (const x of o) {
+        const k = `${x[0]}:${x[2]}`, ex = indice.get(k);
+        if (ex) { ex[1] = x[1]; ex[3] = dia; ex.length = 4; if (dono.get(k) === p) r.atualizadas++; }
+        else { p.o.push(x); r.novas++; }
+      }
+      for (const x of p.o) if (!naPagina.has(`${x[0]}:${x[2]}`) && !x[4]) { x[4] = dia; r.sumidas++; }
+      registrar(p);
+      tirarDaFila(o);
+    } else {
+      for (const x of p.o) {
+        if (r.pedidos >= max) break;
+        const loja = lojas[x[0]];
+        if (!loja || !(x[1] > 0) || x[4] || dias(x[3], dia) <= DIAS_RECENTE) continue;
+        const { itens } = lerBusca((await cliente.get(`/busca/?q=${encodeURIComponent(termoBusca(p.nomeOriginal || p.n))}&loja=${loja.slug}`)).html);
+        r.pedidos++;
+        if (!itens.length) continue; // busca sem resultado: não dá para afirmar que saiu
+        const it = itens.find((i) => i.loja === loja.nome && String(i.cod) === String(x[2]));
+        if (it) { x[1] = it.usd; x[3] = dia; x.length = 4; r.atualizadas++; } else { x[4] = dia; r.sumidas++; }
+      }
+    }
+    r.conferidos++;
+    r.detalhe.push({ n: p.n, antes, depois: p.o.map((x) => x.slice()) });
+  }
+  return r;
 }
 
 function imprimirResumo(resumo, s, inicio, log) {

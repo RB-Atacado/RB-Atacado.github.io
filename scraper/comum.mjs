@@ -364,10 +364,47 @@ export function parametrosPreco() {
     cotacaoFixa: Number(process.env.COTACAO_FIXA) || null,
   };
 }
+// preço "recente": lido há no máximo DIAS_RECENTE dias (o site mostra "sob consulta" depois de 7)
+export const DIAS_RECENTE = Number(process.env.DIAS_RECENTE || 7);
+// Ordem das ofertas para escolher a referência (a 1ª):
+//  1. ofertas boas (preço recente e anúncio ainda no ar), da loja de maior prioridade para a menor;
+//     na mesma loja, a vista mais recentemente (a loja pode republicar com outro código);
+//  2. depois as outras, da mais recente para a mais antiga (só viram referência se não houver nenhuma boa).
+// Anúncio que saiu do ar: marcado na renovação (x[4] = dia em que sumiu) ou não visto na última varredura da
+// loja (data da oferta anterior à varredura, há 2 dias ou mais). ctx = { varredura: {slug: dia}, lojas: [{slug}], dia }.
+export function ordenarOfertas(prod, { varredura = {}, lojas = [], dia = hoje() } = {}) {
+  const todas = (prod.o || []).filter((x) => x && x[1] > 0);
+  // não visto na varredura: só conta a partir de 2 dias (1 dia fora da busca pode ser oscilação; evita preço "pulando")
+  const sumiu = (x) => !!x[4] || !!(lojas[x[0]] && varredura[lojas[x[0]].slug] && varredura[lojas[x[0]].slug] > String(x[3] || "") && dias(x[3], dia) >= 2);
+  const boa = (x) => !sumiu(x) && dias(x[3], dia) <= DIAS_RECENTE;
+  const recente = (a, b) => String(b[3] || "").localeCompare(String(a[3] || ""));
+  const boas = todas.filter(boa).sort((a, b) => a[0] - b[0] || recente(a, b));
+  const outras = todas.filter((x) => !boa(x)).sort((a, b) => recente(a, b) || a[0] - b[0]);
+  return [...boas, ...outras];
+}
+// ---------- preço conferido ao vivo ----------
+// O serviço de busca grava aqui as ofertas lidas na hora (quando alguém põe o item no orçamento):
+// { chave: { em, dia, n, o } }. A publicação e a rota /ao-vivo usam essas ofertas para TODOS os clientes.
+export const arquivoAoVivo = () => process.env.AO_VIVO || caminho("ao-vivo.json");
+export const chaveProduto = (p) => (p.id ? "m" + p.id : "n:" + normalizar(p.n));
+// ofertas lidas ao vivo valem sobre as da coleta quando são do mesmo dia ou mais novas
+export function comAoVivo(prod, vivo) {
+  const v = vivo && vivo[chaveProduto(prod)];
+  if (!v || !Array.isArray(v.o) || !v.o.length) return prod;
+  const ultima = (prod.o || []).reduce((m, x) => (x && String(x[3] || "") > m ? String(x[3]) : m), "");
+  return String(v.dia || "") >= ultima ? { ...prod, o: v.o } : prod;
+}
+// guarda as ofertas lidas agora; descarta as com mais de DIAS_RECENTE dias
+export function gravarAoVivo(prod, o, agora = Date.now()) {
+  const arq = arquivoAoVivo(), dia = hoje();
+  const vivo = lerJson(arq, {});
+  for (const k in vivo) if (dias(vivo[k].dia, dia) > DIAS_RECENTE) delete vivo[k];
+  vivo[chaveProduto(prod)] = { em: agora, dia, n: prod.n, o };
+  gravarJson(arq, vivo);
+}
 // produto bruto -> { n, i, p, r, a } (sem loja, sem dólar, sem margem)
-export function produtoPublico(prod, cotacao, { margem, acrescimo }) {
-  // loja de maior prioridade primeiro; na mesma loja, o anúncio visto mais recentemente (a loja pode republicar com outro código)
-  const o = (prod.o || []).filter((x) => x && x[1] > 0).sort((a, b) => a[0] - b[0] || String(b[3] || "").localeCompare(String(a[3] || "")));
+export function produtoPublico(prod, cotacao, { margem, acrescimo }, ctx) {
+  const o = ordenarOfertas(prod, ctx);
   if (!o.length || !cotacao) return null;
   const ref = o[0];
   const p = Math.ceil(ref[1] * cotacao * (1 + acrescimo) * (1 + margem) - 1e-9);

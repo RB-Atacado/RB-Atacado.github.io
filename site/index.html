@@ -63,6 +63,10 @@ main{max-width:1180px;margin:0 auto;padding:clamp(12px,3.4vw,22px) clamp(10px,3v
 .name{font-size:clamp(11.5px,2.8vw,13px);font-weight:600;line-height:1.35;flex:1;text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
 .tags{font-size:11px;color:var(--mute);letter-spacing:.02em}
 .price{font-size:clamp(14px,3vw,15px);font-weight:600;color:var(--ink);padding:2px 0 6px;letter-spacing:.04em}
+.price.consulta{font-size:11.5px;line-height:1.35;color:var(--mute);letter-spacing:.02em;padding:2px 4px 6px}
+/* aviso rápido do preço conferido na hora (acima da barra do orçamento, sem cobrir o botão de WhatsApp) */
+#avisoRapido{position:fixed;left:14px;bottom:calc(64px + 14px + env(safe-area-inset-bottom));max-width:min(440px,calc(100% - 96px));background:#111;color:#fff;font-size:12.5px;line-height:1.45;padding:10px 14px;z-index:8;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+@media (min-width:960px){#avisoRapido{bottom:96px;left:24px}}
 .card button,.btn{border:1px solid var(--acc);border-radius:0;padding:12px;font-size:11.5px;font-weight:600;cursor:pointer;background:var(--acc);color:var(--onacc);font-family:inherit;letter-spacing:.16em;text-transform:uppercase}
 .card button:hover,.btn:hover{background:var(--acc2);border-color:var(--acc2)}
 .btn:disabled{opacity:.5;cursor:default}
@@ -391,8 +395,8 @@ function build(){
     const name=limparNome(d.n,brand0,tipo==="Kits");
     const conc=(d.n.match(/Eau de Parfum|Eau de Toilette|Extrait de Parfum/i)||[""])[0];
     const ml=(d.n.match(/(\d+)\s*ML/i)||[,""])[1];
-    // preço conferido ao vivo há menos de 30 min vale sobre o da última coleta
-    const vivo=AO_VIVO[d.n]&&Date.now()-AO_VIVO[d.n].em<30*60e3?AO_VIVO[d.n]:null;
+    // preço conferido ao vivo (por qualquer cliente, nos últimos 2 dias) vale sobre o da coleta do mesmo dia ou anterior
+    const v0=AO_VIVO[d.n],vivo=v0&&Date.now()-v0.em<2*864e5&&String(v0.a||"")>=String(d.a||"")?v0:null;
     const dias=idade(vivo?vivo.a:d.a);
     return {id:i,brand,gender,name,conc,ml,full:d.n,img:d.i,price:vivo?vivo.p:d.p,ref:vivo?vivo.r:d.r,dias,stale:dias>validade,tipo,h:d.h||0,novo:!!d.e&&idade(d.e)<=7};
   });
@@ -402,7 +406,7 @@ function build(){
   Object.keys(cart).forEach(k=>{if(!P.find(p=>p.full===k))delete cart[k]});
 }
 const byName=n=>P.find(p=>p.full===n);
-const precoCard=p=>p.stale?'<div class="price" style="font-size:16px">Consultar preço</div>':`<div class="price">${brlV(p.price)}</div>`;
+const precoCard=p=>CONFERINDO.has(p.full)?'<div class="price consulta">Conferindo o preço…</div>':p.stale?'<div class="price consulta">Preço sob consulta · peça pelo WhatsApp</div>':`<div class="price">${brlV(p.price)}</div>`;
 function setQty(n,q){if(q<=0)delete cart[n];else cart[n]=q;save();render();updateBar();if($("dlg").open)renderLines()}
 
 // busca ampliada: o que não está no catálogo é procurado pelo serviço de busca
@@ -623,7 +627,7 @@ function totals(){let n=0,t=0,c=0;for(const k in cart){const p=byName(k);if(!p)c
 function updateBar(){const{n,t}=totals();$("items").textContent=n?n+(n>1?" itens":" item"):"Nenhum item";$("total").textContent=brlV(t)}
 function renderLines(){
   const ks=Object.keys(cart);
-  $("lines").innerHTML=ks.length?ks.map(k=>{const p=byName(k),e=esc(k).replace(/'/g,"&#39;");return `<div class="line"><div class="n">${esc(p.brand+" "+p.name)}<div class="sub">${p.ml?p.ml+" ml · ":""}${p.stale?"preço a consultar":brlV(p.price)+" cada"}</div></div><div class="qty"><button class="btn ghost" style="width:32px;height:32px;padding:0" data-n="${e}" data-d="-1">−</button><span>${cart[k]}</span><button class="btn ghost" style="width:32px;height:32px;padding:0" data-n="${e}" data-d="1">+</button></div></div>`}).join(""):'<div class="empty">Seu orçamento está vazio.</div>';
+  $("lines").innerHTML=ks.length?ks.map(k=>{const p=byName(k),e=esc(k).replace(/'/g,"&#39;");return `<div class="line"><div class="n">${esc(p.brand+" "+p.name)}<div class="sub">${p.ml?p.ml+" ml · ":""}${p.stale?"preço sob consulta":brlV(p.price)+" cada"}</div></div><div class="qty"><button class="btn ghost" style="width:32px;height:32px;padding:0" data-n="${e}" data-d="-1">−</button><span>${cart[k]}</span><button class="btn ghost" style="width:32px;height:32px;padding:0" data-n="${e}" data-d="1">+</button></div></div>`}).join(""):'<div class="empty">Seu orçamento está vazio.</div>';
   const {t,c}=totals();
   $("dtotal").textContent=brlV(t)+(c?" + a consultar":"");
   refreshLink();
@@ -645,7 +649,7 @@ function refreshLink(){
   a.style.opacity=Object.keys(cart).length?1:.5;
   a.onclick=e=>{if(!ok){e.preventDefault();alert(Object.keys(cart).length?"WhatsApp do vendedor ainda não configurado.":"Adicione ao menos um perfume.")}};
 }
-document.addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;const n=b.dataset.n;setQty(n,(cart[n]||0)+Number(b.dataset.d))});
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;const n=b.dataset.n,novo=!cart[n]&&Number(b.dataset.d)>0;setQty(n,(cart[n]||0)+Number(b.dataset.d));if(novo)conferirAoAdicionar(n)});
 // botões de tipo e gênero (linha com rolagem horizontal); cada um grava no select oculto correspondente
 const CHIPS=[["gen","","Todos"],["gen","Masculino","Masculino"],["gen","Feminino","Feminino"],["gen","Unissex","Unissex"]];
 function desenharChips(){
@@ -713,6 +717,7 @@ $("foto").addEventListener("click",e=>{if(e.target.id==="foto")$("foto").close()
     }else{
       DB=await fetch("data.json"+bust).then(r=>r.json());
     }
+    await carregarAoVivo(3000);
     const ja=new Set(DB.produtos.map(p=>p.n));
     for(const n in EXTRA){if(ja.has(n))delete EXTRA[n];else DB.produtos.push(EXTRA[n])}
     $("marca").textContent=CFG.marca||"Perfumes importados";
@@ -763,7 +768,11 @@ async function atualizarPrecos(){
       const d=await r.json();novo={atualizadoEm:d.atualizadoEm,produtos:d.produtos};
     }else novo=await fetch("data.json?t="+Date.now(),{signal:limite.signal}).then(r=>{if(!r.ok)throw 0;return r.json()});
     ULTIMA_CARGA=Date.now();
-    if(novo.atualizadoEm===DB.atualizadoEm)return false;
+    const vivoMudou=await carregarAoVivo(5000);
+    if(novo.atualizadoEm===DB.atualizadoEm){
+      if(vivoMudou){build();render();updateBar();if($("dlg").open)renderLines()}
+      return vivoMudou;
+    }
     const ja=new Set(novo.produtos.map(p=>p.n));
     for(const n in EXTRA){if(ja.has(n))delete EXTRA[n];else novo.produtos.push(EXTRA[n])}
     DB=novo;save();build();render();updateBar();if($("dlg").open)renderLines();
@@ -784,27 +793,63 @@ function mostrarAviso(L,pedirConfirmacao){
   a.innerHTML=`<b>Os preços foram atualizados agora:</b><ul>${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${pedirConfirmacao?"Confira o total e toque em <b>Enviar pelo WhatsApp</b> de novo para confirmar.":"O total abaixo já está com os preços novos."}`;
   a.hidden=false;
 }
-// preço na hora: o servidor consulta ao vivo os itens do orçamento (resposta guardada 30 min lá e aqui)
+// preço na hora: o servidor consulta ao vivo os itens (resposta guardada 30 min lá e aqui)
 const AO_VIVO={};
-async function conferirNaHora(){
+// preços conferidos ao vivo por qualquer cliente: o servidor guarda e todos passam a ver (true se algo mudou)
+async function carregarAoVivo(ms){
   if(!CFG.api)return false;
-  const itens=Object.keys(cart).map(byName).filter(p=>p&&p.ref);
-  if(!itens.length)return false;
+  const limite=new AbortController(),t=setTimeout(()=>limite.abort(),ms);
+  try{
+    const r=await fetch(CFG.api.replace(/\/$/,"")+"/ao-vivo"+(LOJA?"?loja="+LOJA:""),{signal:limite.signal});
+    if(!r.ok)return false;
+    let mudou=false;
+    for(const it of (await r.json()).itens||[]){
+      const v=AO_VIVO[it.n];
+      if(v&&v.em>=it.em)continue;
+      if(!v||v.p!==it.p||v.a!==it.a)mudou=true;
+      AO_VIVO[it.n]={p:it.p,a:it.a,r:it.r,em:it.em};
+    }
+    return mudou;
+  }catch(e){return false}finally{clearTimeout(t)}
+}
+// devolve a lista do que mudou ([{p, antes, depois}]) ou null se não conseguiu conferir
+async function conferirItens(itens){
+  if(!CFG.api||!itens.length)return null;
   const limite=new AbortController(),t=setTimeout(()=>limite.abort(),10000);
   try{
     const qs=itens.map(p=>"r="+encodeURIComponent(p.ref)).join("&")+(LOJA?"&loja="+LOJA:"");
     const r=await fetch(CFG.api.replace(/\/$/,"")+"/conferir?"+qs,{signal:limite.signal});
-    if(!r.ok)return false;
-    const j=await r.json();let mudou=false;
+    if(!r.ok)return null;
+    const j=await r.json(),mud=[];
     for(const it of j.itens||[]){
       const p=itens.find(x=>x.ref===it.ref);if(!p)continue;
       const antes=AO_VIVO[p.full];
       AO_VIVO[p.full]={p:it.p,a:it.a,r:it.r,em:Date.now()};
-      if(it.p!==p.price||(antes&&antes.p!==it.p))mudou=true;
+      if(it.p!==p.price||p.stale||(antes&&antes.p!==it.p))mud.push({p,antes:p.stale?null:p.price,depois:it.p});
     }
-    if(mudou){build();render();updateBar();if($("dlg").open)renderLines()}
-    return mudou;
-  }catch(e){return false}finally{clearTimeout(t)}
+    if(mud.length){build();render();updateBar();if($("dlg").open)renderLines()}
+    return mud;
+  }catch(e){return null}finally{clearTimeout(t)}
+}
+async function conferirNaHora(){const m=await conferirItens(Object.keys(cart).map(byName).filter(p=>p&&p.ref));return !!(m&&m.length)}
+// ao adicionar: confere na hora o preço do item (junta os toques de 0,7 s num pedido só; não repete o que foi conferido há menos de 30 min)
+const CONFERINDO=new Set();let filaConf=[],confT=null;
+function conferirAoAdicionar(n){
+  const p=byName(n);
+  if(!CFG.api||!p||!p.ref||(AO_VIVO[n]&&Date.now()-AO_VIVO[n].em<30*60e3))return;
+  filaConf.push(n);if(p.stale){CONFERINDO.add(n);render()}
+  clearTimeout(confT);
+  confT=setTimeout(async()=>{
+    const nomes=[...new Set(filaConf)];filaConf=[];
+    const m=await conferirItens(nomes.map(byName).filter(Boolean));
+    nomes.forEach(x=>CONFERINDO.delete(x));render();updateBar();
+    if(m&&m.length)avisoRapido(m.map(({p,antes,depois})=>`${p.brand} ${p.name}: ${antes==null?"preço conferido agora":"preço atualizado de "+brlV(antes)+" para"} ${brlV(depois)}`).join("<br>"));
+  },700);
+}
+function avisoRapido(html){
+  let t=$("avisoRapido");
+  if(!t){t=document.createElement("div");t.id="avisoRapido";t.setAttribute("role","status");document.body.appendChild(t)}
+  t.innerHTML=html;t.hidden=false;clearTimeout(t._f);t._f=setTimeout(()=>t.hidden=true,6000);
 }
 $("open").onclick=async()=>{
   $("aviso").hidden=true;renderLines();$("dlg").showModal();

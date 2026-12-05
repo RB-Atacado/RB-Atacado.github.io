@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import {
   caminho, lerJson, gravarJson, lerLojas, hoje, criarCliente, Bloqueio,
   lerModelos, lerOfertas, lerBusca, lerFicha, ofertaPerfume, modeloEhSplash, nomeSplash, chaveSolta, nomePadrao, ofertasDasLojas, normalizar, parametrosPreco, produtoPublico,
+  arquivoAoVivo, chaveProduto, comAoVivo, gravarAoVivo,
 } from "../scraper/comum.mjs";
 import { alertar } from "../scraper/alerta.mjs";
 
@@ -61,6 +62,13 @@ export function criarServico({ cliente = criarCliente({ esperaMs: Number(env.ESP
     }
     return { porId, porNome, porOferta, porChaveSolta, extra, cotacao: preco.cotacaoFixa || bruto.cotacao };
   };
+  // preços conferidos ao vivo (arquivo compartilhado com a publicação), recarregado quando muda
+  let vivo = {}, mtimeVivo = -1;
+  const aoVivo = () => {
+    const arq = arquivoAoVivo(), mt = existsSync(arq) ? statSync(arq).mtimeMs : 0;
+    if (mt !== mtimeVivo) { vivo = mt ? lerJson(arq, {}) : {}; mtimeVivo = mt; }
+    return vivo;
+  };
 
   const podeConsultarFonte = (n) => {
     const agora = Date.now();
@@ -72,7 +80,9 @@ export function criarServico({ cliente = criarCliente({ esperaMs: Number(env.ESP
   async function buscar(termo) {
     const chave = normalizar(termo);
     const c = cache.get(chave);
-    if (c && Date.now() - c.em < CACHE_MS) return c.corpo;
+    aoVivo();
+    // a busca guardada perde a validade quando um preço é conferido ao vivo (para não mostrar o preço antigo)
+    if (c && Date.now() - c.em < CACHE_MS && c.vivo === mtimeVivo) return c.corpo;
     if (!podeConsultarFonte(1)) return { produtos: [], indisponivel: true };
 
     const cat = catalogo();
@@ -131,8 +141,9 @@ export function criarServico({ cliente = criarCliente({ esperaMs: Number(env.ESP
       const ja = new Set(extra.map((p) => String(p.id)));
       gravarJson(DESCOBERTOS, [...extra, ...novos.filter((p) => !ja.has(String(p.id)))]);
     }
-    const corpo = { produtos: saida.map((p) => produtoPublico(p, cat.cotacao, preco)).filter(Boolean), parcial };
-    if (!parcial) cache.set(chave, { em: Date.now(), corpo });
+    const vv = aoVivo();
+    const corpo = { produtos: saida.map((p) => produtoPublico(comAoVivo(p, vv), cat.cotacao, preco)).filter(Boolean), parcial };
+    if (!parcial) cache.set(chave, { em: Date.now(), corpo, vivo: mtimeVivo });
     return corpo;
   }
 
@@ -150,7 +161,7 @@ export function criarServico({ cliente = criarCliente({ esperaMs: Number(env.ESP
     }
     return nome ? cat.porNome.get(normalizar(nome)) : null;
   }
-  const chaveFicha = (p) => (p.id ? "m" + p.id : "n:" + normalizar(p.n));
+  const chaveFicha = chaveProduto;
   async function ficha(p) {
     if (String(p.id || "").startsWith("o")) return { ficha: null }; // kit em oferta solta: sem ficha
     const k = chaveFicha(p);
@@ -192,14 +203,15 @@ export function criarServico({ cliente = criarCliente({ esperaMs: Number(env.ESP
       const k = chaveFicha(p);
       let c = conferidos.get(k);
       if (!c || Date.now() - c.em > CONFERIR_MS) {
-        let atual = p;
+        let atual = comAoVivo(p, aoVivo());
         if (!String(p.id || "").startsWith("o") && podeConsultarFonte(2)) {
           try {
             let id = p.id;
             if (!id) id = lerModelos(await pedir(`/busca/?q=${encodeURIComponent(p.n)}`)).itens.find((m) => normalizar(m.nome) === normalizar(p.n))?.id;
             if (id) {
               const o = ofertasDasLojas(lerOfertas(await pedir(`/perfume_${id}/`)), nomes, hoje());
-              if (o.length) atual = { ...p, o };
+              // grava para todos: a rota /ao-vivo e a próxima publicação do site usam este preço
+              if (o.length) { atual = { ...p, o }; gravarAoVivo(p, o); aoVivo(); }
             }
           } catch (e) {
             if (e instanceof Bloqueio) { bloqueadoAte = Date.now() + PAUSA_BLOQUEIO_MS; console.warn(`fonte respondeu ${e.message}; pausa de 30 min`); }
@@ -214,6 +226,23 @@ export function criarServico({ cliente = criarCliente({ esperaMs: Number(env.ESP
       if (pub) itens.push({ ref, n: pub.n, p: pub.p, r: pub.r, a: pub.a });
     }
     return { itens };
+  }
+
+  // preços conferidos ao vivo nos últimos 2 dias, só campos públicos: { itens: [{ n, p, r, a, em }] }
+  let cacheVivo = { mt: -2, em: 0, txt: "" };
+  function precosAoVivo() {
+    const v = aoVivo();
+    // refaz quando o arquivo muda e a cada 10 min (cotação nova, itens que passaram de 2 dias)
+    if (cacheVivo.mt !== mtimeVivo || Date.now() - cacheVivo.em > 10 * 60e3) {
+      const cat = catalogo(), itens = [];
+      for (const x of Object.values(v)) {
+        if (!(Date.now() - x.em < 2 * 864e5)) continue;
+        const pub = produtoPublico({ n: x.n, o: x.o }, cat.cotacao, preco);
+        if (pub) itens.push({ n: pub.n, p: pub.p, r: pub.r, a: pub.a, em: x.em });
+      }
+      cacheVivo = { mt: mtimeVivo, em: Date.now(), txt: JSON.stringify({ itens }) };
+    }
+    return cacheVivo.txt;
   }
 
   // ---------- revenda ----------
@@ -296,6 +325,13 @@ export function criarServico({ cliente = criarCliente({ esperaMs: Number(env.ESP
         if (lojaC) r.itens = r.itens.map((x) => ({ ...x, p: comMargem(x.p, lojaC.margem) }));
         return responder(200, r);
       } catch (e) { console.error(e); return responder(500, { erro: "falha ao conferir" }); }
+    }
+    if (u.pathname === "/ao-vivo" && req.method === "GET") {
+      const codLoja = u.searchParams.get("loja"), lojaV = codLoja ? lojaDe(codLoja) : null;
+      if (codLoja && !lojaV) return responder(404, { erro: "Link de loja não encontrado." });
+      const txt = precosAoVivo();
+      if (!lojaV) return responder(200, txt);
+      return responder(200, { itens: JSON.parse(txt).itens.map((x) => ({ ...x, p: comMargem(x.p, lojaV.margem) })) });
     }
     if (u.pathname === "/catalogo" && req.method === "GET") {
       const cod = u.searchParams.get("loja"), loja = lojaDe(cod);
