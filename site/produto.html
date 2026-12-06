@@ -56,9 +56,6 @@ h1{margin:0;font-size:clamp(20px,4.6vw,30px);font-weight:600;line-height:1.2;let
 .btn{border:1px solid var(--acc);border-radius:0;min-height:50px;padding:0 18px;font:inherit;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;background:var(--acc);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;text-align:center}
 .btn:hover{background:var(--acc2);border-color:var(--acc2)}
 .compra .btn{flex:1 1 auto}
-.btn.zap{background:#fff;color:var(--ok);border-color:var(--ok)}
-.btn.zap:hover{background:var(--ok);color:#fff}
-.btn.zap svg{width:20px;height:20px}
 .btn.ghost{background:#fff;color:var(--ink);border-color:var(--ink)}
 .btn.ghost:hover{background:var(--card2)}
 .noOrc{font-size:12px;color:var(--ok);font-weight:500;margin-top:-4px}
@@ -100,7 +97,6 @@ h1{margin:0;font-size:clamp(20px,4.6vw,30px);font-weight:600;line-height:1.2;let
 .ocasiao svg{width:22px;height:22px}
 .fatos{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:#3a3a3a}
 .fatos b{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
-.semFicha{border:1px solid var(--line);padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:13px;color:#3a3a3a}
 /* você também pode gostar */
 .linha{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(150px,42vw,210px);gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding-bottom:10px}
 .card{scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;text-align:center}
@@ -162,7 +158,6 @@ const HOJE=new Date().toLocaleDateString("en-CA");
 const idade=a=>a?Math.max(0,Math.round((Date.parse(HOJE)-Date.parse(a))/864e5)):999;
 const lido=d=>d===0?"preço lido hoje":"preço lido há "+d+(d===1?" dia":" dias");
 const API=()=>String(CFG.api||"").replace(/\/$/,"");
-const zapOk=()=>/^\d{10,15}$/.test(CFG.whatsapp||"")&&CFG.whatsapp!=="5500000000000";
 // mesmo orçamento do catálogo (mesmas chaves no navegador); no link de lojista, o orçamento da loja
 const PARAMS=new URLSearchParams(location.search);
 const LOJA=(PARAMS.get("loja")||"").replace(/[^a-z0-9-]/gi,"").slice(0,48),SUF=LOJA?"_"+LOJA:"";
@@ -180,7 +175,6 @@ const AO_VIVO={};
 // ícones de traço fino
 const IC=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I={
-  zap:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91A9.85 9.85 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23a8.2 8.2 0 0 1 8.23 8.24c0 4.54-3.7 8.23-8.23 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.06 0 1.22.88 2.39 1 2.56.13.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.29z"/></svg>',
   share:IC('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'),
   chat:IC('<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z"/>'),
   selo:IC('<path d="M12 3l2.4 1.8 3 .1.9 2.8 2.4 1.8-.9 2.8.9 2.8-2.4 1.8-.9 2.8-3 .1L12 21l-2.4-1.8-3-.1-.9-2.8-2.4-1.8.9-2.8-.9-2.8 2.4-1.8.9-2.8 3-.1z"/><path d="M9 12l2 2 4-4"/>'),
@@ -246,7 +240,7 @@ function paginaProduto(){
         <button class="btn" type="button" id="adicionar">Adicionar ao orçamento</button>
       </div>
       <div class="noOrc" id="noOrc" hidden></div>
-      <a class="btn zap" id="pedir" target="_blank" rel="noopener">${I.zap}Pedir este pelo WhatsApp</a>
+      <a class="btn ghost" id="irOrc" hidden>Ver orçamento e enviar</a>
       <button class="compartilhar" type="button" id="compartilhar">${I.share}<span>Compartilhar</span></button>
       <ul class="garantias">
         <li>${I.chat}Pedido finalizado pelo WhatsApp, com atendimento direto</li>
@@ -266,27 +260,24 @@ function paginaProduto(){
   const im=$("fotoP");
   if(im)im.onerror=()=>{if(im.dataset.t!=="1"&&p.img&&im.src!==p.img){im.dataset.t="1";im.src=p.img;return}$("galeria").removeAttribute("role");im.remove();$("semFoto").hidden=false;const z=document.querySelector(".dicaZoom");if(z)z.remove()};
   ligarZoom();
-  $("menos").onclick=()=>{QTD=Math.max(1,QTD-1);$("qtd").textContent=QTD;atualizarPedir()};
-  $("mais").onclick=()=>{QTD=Math.min(99,QTD+1);$("qtd").textContent=QTD;atualizarPedir()};
+  $("menos").onclick=()=>{QTD=Math.max(1,QTD-1);$("qtd").textContent=QTD};
+  $("mais").onclick=()=>{QTD=Math.min(99,QTD+1);$("qtd").textContent=QTD};
   $("adicionar").onclick=adicionar;
-  $("pedir").onclick=e=>{if(!zapOk()){e.preventDefault();alert("WhatsApp do vendedor ainda não configurado.")}};
   $("compartilhar").onclick=compartilhar;
   desenharPreco();relacionados();carregarFicha();
 }
 function desenharPreco(){
   const p=PROD;
-  $("preco").innerHTML=p.stale?'<b class="consulta">Preço sob consulta</b><small>Peça pelo WhatsApp que consultamos para você</small>':`<b>${brlV(p.price)}</b><small>${esc(lido(p.dias))}</small>`;
+  $("preco").innerHTML=p.stale?'<b class="consulta">Preço sob consulta</b><small>Adicione ao orçamento que consultamos o preço para você</small>':`<b>${brlV(p.price)}</b><small>${esc(lido(p.dias))}</small>`;
   const q=cart[p.full]||0;
   $("noOrc").hidden=!q;
   $("noOrc").innerHTML=q?`✓ ${q} ${q>1?"unidades":"unidade"} no seu orçamento · <a href="${esc(catalogo("orcamento=1"))}">ver orçamento</a>`:"";
-  atualizarPedir();
+  atualizarIrOrc();
 }
-// mensagem só com este perfume (o orçamento completo sai pelo catálogo)
-function atualizarPedir(){
-  const p=PROD,a=$("pedir");if(!a)return;
-  const valor=p.stale?"preço a consultar":`${QTD}x ${brl(p.price)}${QTD>1?" = "+brl(QTD*p.price):""}`;
-  const m=`Olá! Tenho interesse neste perfume:\n\n${p.brand} ${p.name}${p.ml&&p.tipo!=="Kits"?" "+p.ml+"ml":""} (${p.gender}) — ${valor} | Ref: ${String(p.ref||"").split(",").join(", ")} | ${lido(p.dias)}\n\nValores estimados, sujeitos a confirmação.`;
-  a.href=zapOk()?"https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent(m):"#";
+// o pedido sai sempre pelo orçamento (todos os perfumes numa mensagem só): aqui não há envio direto pelo WhatsApp
+function atualizarIrOrc(){
+  const a=$("irOrc");if(!a)return;
+  a.href=catalogo("orcamento=1");a.hidden=!totais().n;
 }
 function ligarZoom(){
   const g=$("galeria"),im=$("fotoP");if(!g||!im)return;
@@ -316,6 +307,8 @@ async function conferirNaHora(itens){
     for(const it of (await r.json()).itens||[]){
       const p=itens.find(x=>x.ref===it.ref);if(!p)continue;
       AO_VIVO[p.full]={p:it.p,a:it.a,r:it.r,em:Date.now()};
+      // preço ainda vencido (item sem modelo volta com o preço guardado): não é novidade
+      if(idade(it.a)>(Number(CFG.diasPrecoValido)||7))continue;
       if(it.p!==p.price||p.stale)mud.push(`${p.brand} ${p.name}: ${p.stale?"preço conferido agora":"preço atualizado de "+brlV(p.price)+" para"} ${brlV(it.p)}`);
     }
     if(mud.length){build();desenharPreco();atualizarBarra();desenharRelacionados();aviso(mud.map(esc).join("<br>"))}
@@ -351,12 +344,8 @@ async function carregarFicha(){
   const fatos=[f&&f.publico&&["Público",f.publico],f&&f.lancamento&&["Lançamento",f.lancamento],f&&f.concentracao&&["Concentração",f.concentracao]].filter(Boolean);
   if(fatos.length)cartoes.push(`<div class="cartao"><h3>${I.selo}Ficha</h3><div class="fatos">${fatos.map(([r,v])=>`<div><b>${r}</b>${esc(v)}</div>`).join("")}</div></div>`);
   if(cartoes.length){$("desemp").innerHTML=cartoes.join("");$("secDesemp").hidden=false}
-  // sem ficha (kits e itens sem modelo): convite para perguntar
-  const sec=$("secFicha");
-  if(f&&(f.descricao||temNotas||cartoes.length)){sec.remove();return}
-  if(!zapOk()){sec.remove();return}
-  const m=`Olá! Pode me contar mais sobre o ${p.brand} ${p.name}${p.ml&&p.tipo!=="Kits"?" "+p.ml+"ml":""}?`;
-  sec.innerHTML=`<div class="semFicha"><span>Quer saber mais sobre ${p.tipo==="Kits"?"este kit":"este perfume"}? Tire suas dúvidas com a gente.</span><a class="btn zap" target="_blank" rel="noopener" href="https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(m)}">${I.zap}Perguntar pelo WhatsApp</a></div>`;
+  // tira o "Carregando a ficha…" (kits e itens sem modelo ficam sem as seções da ficha)
+  $("secFicha").remove();
 }
 
 // você também pode gostar: mesma marca, mesmo gênero e tipo, preço parecido; sem repetir o mesmo perfume em outro tamanho
@@ -381,7 +370,7 @@ function desenharRelacionados(){
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest(".card button[data-n]");if(!b)return;
-  const n=b.dataset.n,novo=!cart[n];cart[n]=(cart[n]||0)+1;save();atualizarBarra();desenharRelacionados();
+  const n=b.dataset.n,novo=!cart[n];cart[n]=(cart[n]||0)+1;save();atualizarBarra();desenharRelacionados();atualizarIrOrc();
   if(novo)conferirNaHora([byName(n)]);
 });
 
